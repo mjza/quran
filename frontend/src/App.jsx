@@ -2175,16 +2175,18 @@ function App() {
             </span>
           </div>
 
-          <label className="field-label" htmlFor="juz-select">
-            Juz
-          </label>
-          <select id="juz-select" value={currentJuz} onChange={changeJuz}>
-            {juzStarts.map((juz) => (
-              <option key={juz.number} value={juz.number}>
-                Juz {juz.number}
-              </option>
-            ))}
-          </select>
+          <div className="location-form">
+            <label className="field-label" htmlFor="juz-select">
+              Juz
+            </label>
+            <select id="juz-select" value={currentJuz} onChange={changeJuz}>
+              {juzStarts.map((juz) => (
+                <option key={juz.number} value={juz.number}>
+                  Juz {juz.number}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="location-form">
             <label className="field-label" htmlFor="hezb-select">

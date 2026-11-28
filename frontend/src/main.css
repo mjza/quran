@@ -157,7 +157,7 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 25px;
+  margin-bottom: 5px;
 }
 .eyebrow {
   color: #8d958d;
@@ -175,7 +175,7 @@ button {
 }
 .field-label {
   display: block;
-  margin: 0 0 8px;
+  margin: 8px 0 1px;
   color: #5e665f;
   font-size: 11px;
   font-weight: 600;
@@ -232,9 +232,6 @@ button {
 }
 .sura-no-results {
   color: var(--muted);
-}
-.location-form {
-  margin-top: 20px;
 }
 .location-fields {
   display: flex;
@@ -788,7 +785,7 @@ button {
     display: none;
   }
   .workspace {
-    padding: 18px 14px 36px;
+    padding: 18px 14px;
     grid-template-columns: 1fr;
     gap: 18px;
   }
@@ -816,12 +813,12 @@ button {
     margin: 0;
   }
   .location-form .field-label {
-    margin-bottom: 8px;
+    margin-top: 8px;
   }
   .control-divider {
     grid-column: 1 / -1;
     width: 100%;
-    margin: 5px 0;
+    margin: 3px 0;
   }
   .check-row,
   .font-size-control,
@@ -847,9 +844,9 @@ button {
   }
 }
 @media (min-width: 821px) {
-  .quran-page {
-    margin-left: max(0px, calc((100% - 620px) / 2 - 80px));
-    margin-right: auto;
+  .workspace {
+    grid-template-columns: 320px minmax(0, 700px);
+    justify-content: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {
