@@ -314,7 +314,6 @@ function measureTokenLines(node, tokens) {
 }
 
 const FIXED_ARABIC_LINE_COUNT = 15;
-const MAX_ADDITIONAL_ARABIC_LINES = 3;
 const OPENING_PAGE_ARABIC_LINE_COUNT = 5;
 const TATWEEL_JOINING_LETTERS = new Set(
   "\u0628\u062a\u062b\u062c\u062d\u062e\u0633\u0634\u0635\u0636\u0637\u0638\u0639\u063a\u0641\u0642\u0643\u0644\u0645\u0646\u0647\u064a\u0626",
@@ -815,15 +814,15 @@ function QuranLines({
       let fixedArabicLineMap = null;
       if (arabicMeasurements) {
         for (
-          let additionalLines = 0;
-          additionalLines <= MAX_ADDITIONAL_ARABIC_LINES;
-          additionalLines += 1
+          let lineCount = baseArabicLineCount;
+          lineCount <= streams.arabicItems.length;
+          lineCount += 1
         ) {
           fixedArabicLineMap = buildFixedArabicLineMap(
             streams.arabicItems,
             arabicMeasurements.widths,
             arabicMeasurements.contentWidth,
-            baseArabicLineCount + additionalLines,
+            lineCount,
             pageNumber,
           );
           if (fixedArabicLineMap) {
