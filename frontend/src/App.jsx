@@ -2282,20 +2282,6 @@ function App() {
             />
             <span>Fooladvand Persian translation</span>
           </label>
-          <label className="check-row translation-audio-toggle">
-            <input
-              type="checkbox"
-              checked={playTranslation}
-              onChange={(event) => {
-                const enabled = event.target.checked;
-                setPlayTranslation(enabled);
-                if (!enabled && audioTrack === "translation") {
-                  setAudioTrack("recitation");
-                }
-              }}
-            />
-            <span>Play Persian translation audio after each aya</span>
-          </label>
 
           <div className="font-size-control">
             <span className="field-label">Text size</span>
@@ -2338,6 +2324,20 @@ function App() {
               </option>
             ))}
           </select>
+          <label className="check-row translation-audio-toggle">
+            <input
+              type="checkbox"
+              checked={playTranslation}
+              onChange={(event) => {
+                const enabled = event.target.checked;
+                setPlayTranslation(enabled);
+                if (!enabled && audioTrack === "translation") {
+                  setAudioTrack("recitation");
+                }
+              }}
+            />
+            <span>Play Persian translation audio after each aya</span>
+          </label>
           <div className="audio-player">
             <div className="audio-copy">
               <span className="audio-icon" aria-hidden="true">
