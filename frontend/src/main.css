@@ -74,8 +74,8 @@ button {
   display: grid;
   place-items: center;
   color: var(--green);
-  background: var(--green-pale) url("/images/icons/recitation.png") center /
-    40px no-repeat;
+  background: var(--green-pale) url("/images/icons/recitation_green.png")
+    center / 40px no-repeat;
   border-radius: 13px;
   font-size: 27px;
 }
@@ -99,7 +99,7 @@ button {
   display: flex;
   align-items: center;
   gap: 24px;
-  color: var(--muted);
+  color: inherit;
 }
 .topbar-meta span {
   display: flex;
@@ -119,6 +119,7 @@ button {
   margin-top: 3px;
   font-size: 11px;
   font-size: 12px;
+  color: var(--muted);
 }
 .local-indicator {
   display: inline-flex;
@@ -370,12 +371,14 @@ button {
   height: 149px;
   place-items: center;
   transform: translate(-50%, -50%);
-  background: url("/images/frame_hezb.png") center / contain no-repeat;
+  background: url("/images/frame_hezb_green.png") center / contain no-repeat;
+  color: #315440;
 }
 .quran-page-margin-marker-sajdah,
 .quran-page-margin-marker-saktah {
+  color: #315440;
   /* 2. Stick background image to the bottom */
-  background-image: url("/images/frame_sujdah.png");
+  background-image: url("/images/frame_sujdah_green.png");
   background-position: bottom center; /* Anchors image to bottom edge */
   background-repeat: no-repeat; /* Prevents image from tiling */
   background-size: contain; /* Optional: ensures the whole frame fits cleanly */

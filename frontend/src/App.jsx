@@ -2154,7 +2154,7 @@ function App() {
         >
           <span className="brand-mark" aria-hidden="true"></span>
           <span>
-            <strong>Almubin</strong>
+            <strong>Al-Mubin</strong>
             <small>Recite & Listen to Quran ۞</small>
           </span>
         </a>
@@ -2552,7 +2552,6 @@ function App() {
               </div>
             </div>
           )}
-
         </section>
       </main>
       <footer className="reader-footer">
