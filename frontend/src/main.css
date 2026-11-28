@@ -41,6 +41,8 @@ button {
 
 .app-shell {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .topbar {
@@ -98,6 +100,24 @@ button {
   align-items: center;
   gap: 24px;
   color: var(--muted);
+}
+.topbar-meta span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+.topbar-meta strong,
+.topbar-meta small {
+  display: block;
+}
+.topbar-meta strong {
+  font-size: 15px;
+  letter-spacing: -0.2px;
+}
+.topbar-meta small {
+  margin-top: 3px;
+  font-size: 11px;
   font-size: 12px;
 }
 .local-indicator {
@@ -118,8 +138,9 @@ button {
   margin: 0 auto;
   padding: 34px 32px 60px;
   display: grid;
-  grid-template-columns: 258px minmax(0, 1fr);
+  grid-template-columns: 320px minmax(0, 1fr);
   gap: 28px;
+  flex: 1;
 }
 
 .control-panel {
@@ -725,11 +746,27 @@ button {
   width: min(430px, 100%);
   height: 36px;
 }
+.control-panel .audio-player {
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 12px 6px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.control-panel .audio-player audio {
+  width: 100%;
+}
 .reader-footer {
-  padding: 16px 3px 0;
-  color: #969b95;
+  width: 100%;
+  min-height: 28px;
+  padding: 7px 16px;
+  color: #7d847d;
   text-align: center;
-  font-size: 10px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  font-size: 9px;
+  line-height: 14px;
 }
 
 @media (max-width: 820px) {

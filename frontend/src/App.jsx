@@ -2160,8 +2160,9 @@ function App() {
           </span>
         </a>
         <div className="topbar-meta">
-          <span className="local-indicator">
-            <i /> Menu
+          <span>
+            <strong>۞ تِلْكَ ءَايَٰتُ ٱلْكِتَٰبِ ٱلْمُبِينِ ۞</strong>
+            <small>۞ These are the verses of the clear Quran. ۞</small>
           </span>
         </div>
       </header>
@@ -2338,9 +2339,47 @@ function App() {
               </option>
             ))}
           </select>
-          <p className="panel-note">
-            Audio is served from the files in your local data folder.
-          </p>
+          <div className="audio-player">
+            <div className="audio-copy">
+              <span className="audio-icon" aria-hidden="true">
+                ♫
+              </span>
+              <span>
+                <strong>
+                  {audioTrack === "translation"
+                    ? "Playing translation"
+                    : "Listen to this aya"}
+                </strong>
+                <small>
+                  {location.sura}:{location.aya} ·{" "}
+                  {audioTrack === "translation"
+                    ? "Fooladvand Persian"
+                    : reciters.find((item) => item.id === reciter)?.name ||
+                      "Local recitation"}
+                </small>
+              </span>
+            </div>
+            <audio
+              key={currentAudioUrl}
+              ref={audioRef}
+              controls
+              preload="none"
+              src={currentAudioUrl}
+              onPlay={() => setIsPlaying(true)}
+              onPause={handleAudioPause}
+              onEnded={handleAudioEnded}
+              onError={() => {
+                setIsPlaying(false);
+                setError(
+                  audioTrack === "translation"
+                    ? "Translation audio is not available for this aya."
+                    : "This aya audio file is not available in the selected local recitation.",
+                );
+              }}
+            >
+              Your browser does not support audio playback.
+            </audio>
+          </div>
         </aside>
 
         <section className="reader-column" aria-label="Quran text">
@@ -2515,53 +2554,14 @@ function App() {
             </div>
           )}
 
-          <div className="audio-player">
-            <div className="audio-copy">
-              <span className="audio-icon" aria-hidden="true">
-                ♫
-              </span>
-              <span>
-                <strong>
-                  {audioTrack === "translation"
-                    ? "Playing translation"
-                    : "Listen to this aya"}
-                </strong>
-                <small>
-                  {location.sura}:{location.aya} ·{" "}
-                  {audioTrack === "translation"
-                    ? "Fooladvand Persian"
-                    : reciters.find((item) => item.id === reciter)?.name ||
-                      "Local recitation"}
-                </small>
-              </span>
-            </div>
-            <audio
-              key={currentAudioUrl}
-              ref={audioRef}
-              controls
-              preload="none"
-              src={currentAudioUrl}
-              onPlay={() => setIsPlaying(true)}
-              onPause={handleAudioPause}
-              onEnded={handleAudioEnded}
-              onError={() => {
-                setIsPlaying(false);
-                setError(
-                  audioTrack === "translation"
-                    ? "Translation audio is not available for this aya."
-                    : "This aya audio file is not available in the selected local recitation.",
-                );
-              }}
-            >
-              Your browser does not support audio playback.
-            </audio>
-          </div>
-          <footer className="reader-footer">
-            Text and audio are loaded from your local Quran database and data
-            files.
-          </footer>
         </section>
       </main>
+      <footer className="reader-footer">
+        Copyright © Almubin.app{" "}
+        {new Date().getFullYear() === 2026
+          ? "2026"
+          : `2026–${new Date().getFullYear()}`}
+      </footer>
     </div>
   );
 }
