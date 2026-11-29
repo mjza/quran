@@ -282,6 +282,26 @@ button {
   margin: 2px 0 0;
   accent-color: var(--green);
 }
+.translation-display-option {
+  margin: 6px 0 0 22px;
+}
+.translation-display-option input:disabled + span {
+  color: #a0a59f;
+}
+.translation-end-page {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.translation-end-entry {
+  margin-bottom: 6px;
+  color: #5f665c;
+  font-family: var(--translation-font-family, "Segoe UI", Tahoma, sans-serif);
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: start;
+  white-space: normal;
+}
 .font-size-control {
   margin-top: 18px;
   display: flex;
@@ -550,6 +570,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 .aya {
+  position: relative;
   display: inline;
   border-radius: 4px;
   cursor: pointer;
@@ -662,6 +683,62 @@ button {
   color: #789078;
   font-size: 10px;
   white-space: nowrap;
+}
+.translation-hover-popup {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 7px);
+  left: 50%;
+  display: none;
+  width: min(320px, calc(100vw - 32px));
+  padding: 10px 12px;
+  color: #344438;
+  background: #e9f1eb;
+  border: 1px solid #cbdcca;
+  border-radius: 8px;
+  box-shadow: 0 5px 18px #253c2c26;
+  font-family: var(--translation-font-family, "Segoe UI", Tahoma, sans-serif);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: start;
+  text-decoration: none;
+  transform: translateX(-50%);
+  white-space: normal;
+  pointer-events: none;
+}
+.aya:hover > .translation-hover-popup,
+.aya:focus > .translation-hover-popup {
+  display: block;
+}
+.translation-hover-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #cbdcca;
+  color: #49624f;
+  font-size: 11px;
+}
+.translation-hover-text {
+  display: block;
+  text-align: justify;
+  text-align-last: start;
+}
+.translation-end-page {
+  text-align: justify;
+}
+.translation-end-page.translation-no-justify {
+  text-align: start;
+}
+.translation-end-text {
+  margin: 0;
+  color: #5f665c;
+  font-family: var(--translation-font-family, "Segoe UI", Tahoma, sans-serif);
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: inherit;
 }
 .quran-page-footer {
   display: grid;

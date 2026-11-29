@@ -72,6 +72,13 @@ function formatAyaNumber(value) {
   return `\u200e﴿${arabicNumber(value)}﴾\u200f`;
 }
 
+function formatTranslationAyaNumber(value, direction) {
+  if (direction === "ltr") {
+    return `\u200e﴾${value}﴿\u200f`;
+  }
+  return formatAyaNumber(value);
+}
+
 function readHash() {
   const match = window.location.hash.match(/^#?(\d+):(\d+)$/);
   if (!match) {
@@ -127,7 +134,13 @@ function splitFormattedText(parts) {
   return tokens;
 }
 
-function buildQuranStreams(verses, suras, showSigns, juzStarts) {
+function buildQuranStreams(
+  verses,
+  suras,
+  showSigns,
+  juzStarts,
+  translationDirection,
+) {
   const arabicItems = [];
   const arabicTokens = [];
   const basmalaTranslations = [];
@@ -214,7 +227,7 @@ function buildQuranStreams(verses, suras, showSigns, juzStarts) {
         translationTokens.push({
           index: translationIndex++,
           leading: "\u00a0",
-          text: formatAyaNumber(verse.aya),
+          text: formatTranslationAyaNumber(verse.aya, translationDirection),
           trailing: "",
           className: "translation-aya-number",
           verse,
@@ -755,6 +768,8 @@ function QuranLines({
   suras,
   translation,
   showTranslation,
+  showTranslationOnHover,
+  showTranslationAtEnd,
   showSigns,
   juzStarts,
   fontScale,
@@ -768,8 +783,15 @@ function QuranLines({
   const translationMeasureRef = useRef(null);
   const [lineMaps, setLineMaps] = useState(null);
   const streams = useMemo(
-    () => buildQuranStreams(verses, suras, showSigns, juzStarts),
-    [verses, suras, showSigns, juzStarts],
+    () =>
+      buildQuranStreams(
+        verses,
+        suras,
+        showSigns,
+        juzStarts,
+        translation?.direction || "rtl",
+      ),
+    [verses, suras, showSigns, juzStarts, translation?.direction],
   );
   const translationTokensBySura = useMemo(() => {
     const groups = new Map();
@@ -935,6 +957,9 @@ function QuranLines({
     seenVerses.add(verseKey);
     const active = verse.sura === location.sura && verse.aya === location.aya;
     const hovered = hoveredVerse === verseKey;
+    const hasHoverTranslation =
+      showTranslationOnHover && !showTranslation && verse.translation;
+    const tooltipId = `translation-tooltip-${key.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 
     return (
       <span
@@ -943,6 +968,7 @@ function QuranLines({
           hovered ? "aya-hovered" : ""
         }`}
         id={isFirstFragment ? `verse-${verse.sura}-${verse.aya}` : undefined}
+        aria-describedby={hasHoverTranslation ? tooltipId : undefined}
         lang="ar"
         dir="rtl"
         role={isFirstFragment ? "button" : undefined}
@@ -963,6 +989,24 @@ function QuranLines({
         }
       >
         {tokens.map((token) => renderToken(token))}
+        {hasHoverTranslation && (
+          <span
+            className="translation-hover-popup"
+            id={tooltipId}
+            role="tooltip"
+            lang={translation?.languageCode || "fa"}
+            dir={translation?.direction || "rtl"}
+            style={translationStyle}
+          >
+            <span className="translation-hover-heading">
+              <strong>{translation?.name || "Translation"}</strong>
+              <span>
+                {verse.sura}:{verse.aya}
+              </span>
+            </span>
+            <span className="translation-hover-text">{verse.translation}</span>
+          </span>
+        )}
       </span>
     );
   };
@@ -1030,6 +1074,7 @@ function QuranLines({
     return (
       <div className="quran-text" style={fontStyle}>
         {renderContinuousArabic()}
+        {!showTranslation && showTranslationAtEnd && renderTranslationAtEnd()}
       </div>
     );
   }
@@ -1352,12 +1397,47 @@ function QuranLines({
         {arabicLine.kind === "basmala-verse" && (
           <span className="translation-aya-number">
             {"\u00a0"}
-            {formatAyaNumber(basmalaTranslation.aya)}
+            {formatTranslationAyaNumber(
+              basmalaTranslation.aya,
+              translation?.direction || "rtl",
+            )}
           </span>
         )}
       </div>
     );
   };
+
+  function renderTranslationAtEnd() {
+    return (
+      <div
+        className={`translation-end-page ${
+          translation?.noJustify ? "translation-no-justify" : ""
+        }`}
+        lang={translation?.languageCode || "fa"}
+        dir={translation?.direction || "rtl"}
+        style={translationStyle}
+      >
+        <p className="translation-end-text">
+          {verses
+            .filter((verse) => verse.translation)
+            .map((verse) => (
+              <Fragment key={`translation-end-${verse.sura}:${verse.aya}`}>
+                {verse.translation.trimEnd()}
+                {verse.aya > 0 && (
+                  <span className="translation-aya-number">
+                    {"\u00a0"}
+                    {formatTranslationAyaNumber(
+                      verse.aya,
+                      translation?.direction || "rtl",
+                    )}
+                  </span>
+                )}{" "}
+              </Fragment>
+            ))}
+        </p>
+      </div>
+    );
+  }
 
   const output = [];
   const arabicSections = [];
@@ -1471,6 +1551,7 @@ function QuranLines({
       </div>
       <div className="quran-text" style={translationStyle}>
         {lineMaps && output}
+        {!showTranslation && showTranslationAtEnd && renderTranslationAtEnd()}
       </div>
     </>
   );
@@ -1690,6 +1771,8 @@ function App() {
   const [reciter, setReciter] = useState("");
   const [translationId, setTranslationId] = useState("fa.fooladvand");
   const [showTranslation, setShowTranslation] = useState(true);
+  const [showTranslationOnHover, setShowTranslationOnHover] = useState(false);
+  const [showTranslationAtEnd, setShowTranslationAtEnd] = useState(false);
   const [showSigns, setShowSigns] = useState(true);
   const [playTranslation, setPlayTranslation] = useState(false);
   const [fontScale, setFontScale] = useState(1);
@@ -2393,6 +2476,36 @@ function App() {
               {selectedTranslation?.languageName || "—"})
             </span>
           </label>
+          <label className="check-row translation-display-option">
+            <input
+              type="checkbox"
+              checked={showTranslationOnHover}
+              disabled={showTranslation}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setShowTranslationOnHover(checked);
+                if (checked) {
+                  setShowTranslationAtEnd(false);
+                }
+              }}
+            />
+            <span>Show translation on verse hover</span>
+          </label>
+          <label className="check-row translation-display-option">
+            <input
+              type="checkbox"
+              checked={showTranslationAtEnd}
+              disabled={showTranslation}
+              onChange={(event) => {
+                const checked = event.target.checked;
+                setShowTranslationAtEnd(checked);
+                if (checked) {
+                  setShowTranslationOnHover(false);
+                }
+              }}
+            />
+            <span>Show translation at end of page</span>
+          </label>
 
           <div className="font-size-control">
             <span className="field-label">Text size</span>
@@ -2496,14 +2609,17 @@ function App() {
               Your browser does not support audio playback.
             </audio>
           </div>
+          {error && (
+            <>
+              <div className="control-divider" />
+              <div className="error-banner" role="alert">
+                {error}
+              </div>
+            </>
+          )}
         </aside>
 
         <section className="reader-column" aria-label="Quran text">
-          {error && (
-            <div className="error-banner" role="alert">
-              {error}
-            </div>
-          )}
           {loading && (
             <div className="loading-state">Loading local Quran text…</div>
           )}
@@ -2617,6 +2733,8 @@ function App() {
                       suras={suras}
                       translation={selectedTranslation}
                       showTranslation={showTranslation}
+                      showTranslationOnHover={showTranslationOnHover}
+                      showTranslationAtEnd={showTranslationAtEnd}
                       showSigns={showSigns}
                       juzStarts={juzStarts}
                       fontScale={fontScale}
