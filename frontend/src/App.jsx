@@ -30,6 +30,117 @@ function hasBasmalaAya(sura) {
   return sura !== 1 && sura !== 9;
 }
 
+function playbackRateToSliderPosition(rate) {
+  return rate <= 1
+    ? ((rate - 0.25) / 0.75) * 50
+    : 50 + ((rate - 1) / 1) * 50;
+}
+
+function sliderPositionToPlaybackRate(position) {
+  const rawRate =
+    position <= 50
+      ? 0.25 + (position / 50) * 0.75
+      : 1 + ((position - 50) / 50) * 1;
+  return Number((0.25 + Math.round((rawRate - 0.25) / 0.05) * 0.05).toFixed(2));
+}
+
+function AudioSpeedControl({
+  playbackRate,
+  onPlaybackRateChange,
+  className = "",
+}) {
+  const controlRef = useRef(null);
+  const rateLabel = `${playbackRate.toFixed(2)}×`;
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      const control = controlRef.current;
+      if (control?.open && !control.contains(event.target)) {
+        control.open = false;
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
+
+  const handleSpeedKeyDown = (event) => {
+    let nextRate;
+    if (event.key === "ArrowUp" || event.key === "ArrowRight") {
+      nextRate = Math.min(2, playbackRate + 0.05);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowLeft") {
+      nextRate = Math.max(0.25, playbackRate - 0.05);
+    } else if (event.key === "Home") {
+      nextRate = 0.25;
+    } else if (event.key === "End") {
+      nextRate = 2;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    onPlaybackRateChange(Number(nextRate.toFixed(2)));
+  };
+
+  return (
+    <details
+      className={`audio-speed-control ${className}`.trim()}
+      ref={controlRef}
+    >
+      <summary
+        className="audio-control-button audio-speed-button"
+        aria-label={`Playback speed, ${rateLabel}`}
+        title="Playback speed"
+      >
+        {rateLabel}
+      </summary>
+      <div className="audio-volume-popover audio-speed-popover">
+        <div className="audio-slider-heading">
+          <div className="audio-volume-label">
+            <span>Speed</span>
+            <output>{rateLabel}</output>
+          </div>
+          <button
+            className="audio-slider-reset"
+            type="button"
+            aria-label="Reset playback speed to 1.00×"
+            onClick={() => onPlaybackRateChange(1)}
+          >
+            Reset
+          </button>
+        </div>
+        <div className="audio-speed-picker">
+          <div className="audio-speed-stops" aria-hidden="true">
+            <span>2.0×</span>
+            <span>1.0×</span>
+            <span>0.25×</span>
+          </div>
+          <input
+            className="audio-volume-slider audio-speed-slider"
+            type="range"
+            min="0"
+            max="100"
+            step="0.1"
+            value={playbackRateToSliderPosition(playbackRate)}
+            aria-label="Playback speed"
+            aria-valuemin="0.25"
+            aria-valuemax="2"
+            aria-valuenow={playbackRate}
+            aria-valuetext={`${rateLabel} speed`}
+            onChange={(event) =>
+              onPlaybackRateChange(
+                sliderPositionToPlaybackRate(Number(event.target.value)),
+              )
+            }
+            onKeyDown={handleSpeedKeyDown}
+          />
+        </div>
+      </div>
+    </details>
+  );
+}
+
 function arabicNumber(value) {
   return String(value).replace(/\d/g, (digit) => "٠١٢٣٤٥٦٧٨٩"[digit]);
 }
@@ -1901,9 +2012,15 @@ function App() {
   const [isPageNavigationLoading, setIsPageNavigationLoading] = useState(false);
   const [error, setError] = useState("");
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioProgress, setAudioProgress] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [audioVolume, setAudioVolume] = useState(1);
+  const [playbackRate, setPlaybackRate] = useState(1);
   const [audioTrack, setAudioTrack] = useState("recitation");
   const [basmalaPlayed, setBasmalaPlayed] = useState(false);
   const audioRef = useRef(null);
+  const audioVolumeRef = useRef(null);
+  const previousAudioVolumeRef = useRef(1);
   const pageCacheRef = useRef(new Map());
   const pageRequestsRef = useRef(new Map());
   const activePageRef = useRef(null);
@@ -2112,6 +2229,36 @@ function App() {
   const translationAudioUrl = `/api/translation-audio/${location.sura}/${location.aya}?translation=${encodeURIComponent(translationId)}`;
   const currentAudioUrl =
     audioTrack === "translation" ? translationAudioUrl : audioUrl;
+  const isAudioMuted = audioVolume === 0;
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event) => {
+      const volumeControl = audioVolumeRef.current;
+      if (volumeControl?.open && !volumeControl.contains(event.target)) {
+        volumeControl.open = false;
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, []);
+
+  useEffect(() => {
+    const player = audioRef.current;
+    if (!player) {
+      return;
+    }
+
+    player.volume = audioVolume;
+    player.muted = isAudioMuted;
+    player.playbackRate = playbackRate;
+  }, [currentAudioUrl, audioVolume, isAudioMuted, playbackRate]);
+
+  useEffect(() => {
+    setAudioProgress(0);
+    setAudioDuration(0);
+  }, [currentAudioUrl]);
 
   useEffect(() => {
     const player = audioRef.current;
@@ -2395,6 +2542,37 @@ function App() {
     if (!event.currentTarget.ended) {
       setIsPlaying(false);
     }
+  };
+
+  const toggleAudioPlayback = () => {
+    const player = audioRef.current;
+    if (!player) {
+      return;
+    }
+
+    if (player.paused) {
+      setError("");
+      setIsPlaying(true);
+    } else {
+      player.pause();
+    }
+  };
+
+  const toggleAudioMute = () => {
+    if (isAudioMuted) {
+      setAudioVolume(previousAudioVolumeRef.current || 1);
+    } else {
+      previousAudioVolumeRef.current = audioVolume;
+      setAudioVolume(0);
+    }
+  };
+
+  const changeAudioVolume = (value) => {
+    const volume = Number(value);
+    if (volume > 0) {
+      previousAudioVolumeRef.current = volume;
+    }
+    setAudioVolume(volume);
   };
 
   const changeJuz = (event) => {
@@ -2705,34 +2883,173 @@ function App() {
             </span>
           </label>
           <div className="audio-player">
-            <div className="audio-copy">
-              <span className="audio-icon" aria-hidden="true">
-                ♫
-              </span>
-              <span>
-                <strong>
-                  {audioTrack === "translation"
-                    ? "Playing translation"
-                    : "Listen to this aya"}
-                </strong>
-                <small>
-                  {location.sura}:{location.aya} ·{" "}
-                  {audioTrack === "translation"
-                    ? `${selectedTranslation?.name || "Translation"} ${
-                        selectedTranslation?.languageName || ""
-                      }`
-                    : reciters.find((item) => item.id === reciter)?.name ||
-                      "Local recitation"}
-                </small>
-              </span>
-            </div>
+            <button
+              className="audio-control-button"
+              type="button"
+              aria-label={isPlaying ? "Pause audio" : "Play audio"}
+              title={isPlaying ? "Pause" : "Play"}
+              onClick={toggleAudioPlayback}
+            >
+              {isPlaying ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 4v16l13-8z" fill="currentColor" />
+                </svg>
+              )}
+            </button>
+            <input
+              className="audio-progress"
+              type="range"
+              min="0"
+              max={audioDuration || 0}
+              step="0.1"
+              value={Math.min(audioProgress, audioDuration)}
+              aria-label="Audio progress"
+              disabled={!audioDuration}
+              style={{
+                "--audio-progress": `${
+                  audioDuration ? (audioProgress / audioDuration) * 100 : 0
+                }%`,
+              }}
+              onChange={(event) => {
+                const player = audioRef.current;
+                if (player) {
+                  player.currentTime = Number(event.target.value);
+                  setAudioProgress(player.currentTime);
+                }
+              }}
+            />
+            <details className="audio-volume" ref={audioVolumeRef}>
+              <summary
+                className="audio-control-button audio-mute-button"
+                aria-label={`Volume controls, ${
+                  isAudioMuted
+                    ? "muted"
+                    : `${Math.round(audioVolume * 100)} percent`
+                }`}
+                title="Volume"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor" />
+                  {isAudioMuted ? (
+                    <path
+                      d="m16 9 5 6m0-6-5 6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  ) : (
+                    <path
+                      d="M15 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  )}
+                </svg>
+              </summary>
+              <div className="audio-volume-popover">
+                <div className="audio-slider-heading">
+                  <div className="audio-volume-label">
+                    <span>Volume</span>
+                    <output>{Math.round(audioVolume * 100)}%</output>
+                  </div>
+                  <button
+                    className="audio-slider-reset"
+                    type="button"
+                    aria-label="Reset volume to 100 percent"
+                    onClick={() => changeAudioVolume(1)}
+                  >
+                    Reset
+                  </button>
+                </div>
+                <input
+                  className="audio-volume-slider"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={audioVolume}
+                  aria-label="Volume"
+                  onChange={(event) => changeAudioVolume(event.target.value)}
+                />
+              </div>
+            </details>
+            <AudioSpeedControl
+              className="audio-speed-control-inline"
+              playbackRate={playbackRate}
+              onPlaybackRateChange={setPlaybackRate}
+            />
+            <a
+              className="audio-control-button audio-download"
+              href={currentAudioUrl}
+              download
+              aria-label="Download audio"
+              title="Download audio"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                />
+              </svg>
+            </a>
+            <details className="audio-overflow">
+              <summary
+                className="audio-control-button"
+                aria-label="More audio options"
+                title="More audio options"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="5" r="1.7" fill="currentColor" />
+                  <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+                  <circle cx="12" cy="19" r="1.7" fill="currentColor" />
+                </svg>
+              </summary>
+              <div className="audio-overflow-menu">
+                <AudioSpeedControl
+                  className="audio-speed-control-overflow"
+                  playbackRate={playbackRate}
+                  onPlaybackRateChange={setPlaybackRate}
+                />
+                <a href={currentAudioUrl} download>
+                  Download audio
+                </a>
+                <button
+                  className="audio-overflow-mute"
+                  type="button"
+                  aria-pressed={isAudioMuted}
+                  onClick={toggleAudioMute}
+                >
+                  {isAudioMuted ? "Unmute audio" : "Mute audio"}
+                </button>
+              </div>
+            </details>
             <audio
+              className="audio-element"
               key={currentAudioUrl}
               ref={audioRef}
-              controls
               preload="none"
               src={currentAudioUrl}
               onPlay={() => setIsPlaying(true)}
+              onLoadedMetadata={(event) => {
+                const duration = event.currentTarget.duration;
+                setAudioDuration(Number.isFinite(duration) ? duration : 0);
+              }}
+              onTimeUpdate={(event) => {
+                setAudioProgress(event.currentTarget.currentTime);
+              }}
+              onDurationChange={(event) => {
+                const duration = event.currentTarget.duration;
+                setAudioDuration(Number.isFinite(duration) ? duration : 0);
+              }}
               onPause={handleAudioPause}
               onEnded={handleAudioEnded}
               onError={() => {
