@@ -285,8 +285,11 @@ button {
 .translation-display-option {
   margin: 6px 0 0 22px;
 }
-.translation-display-option input:disabled + span {
-  color: #a0a59f;
+.translation-display-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .translation-end-page {
   margin-top: 16px;
@@ -334,7 +337,50 @@ button {
 }
 
 .reader-column {
+  position: relative;
   min-width: 0;
+}
+.fixed-translation-box {
+  position: absolute;
+  z-index: 12;
+  width: min(260px, calc(100vw - 32px));
+  padding: 10px 12px;
+  color: #344438;
+  background: #e9f1eb;
+  border: 1px solid #cbdcca;
+  border-radius: 8px;
+  box-shadow: 0 5px 18px #253c2c26;
+  font-family: var(--translation-font-family, "Segoe UI", Tahoma, sans-serif);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.fixed-translation-heading {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #cbdcca;
+  gap: 8px;
+}
+.fixed-translation-heading strong {
+  flex: 1;
+}
+.fixed-translation-heading span {
+  color: #72816f;
+  font-size: 10px;
+}
+.fixed-translation-heading button {
+  padding: 0 3px;
+  color: #526553;
+  background: transparent;
+  border: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+.fixed-translation-heading button:focus-visible {
+  outline: 2px solid #688364;
+  outline-offset: 2px;
+}
+.fixed-translation-box p {
+  margin: 7px 0 0;
 }
 @font-face {
   font-family: hafs;
@@ -345,7 +391,7 @@ button {
 .quran-page {
   width: min(100%, 700px);
   margin: 0 auto;
-  overflow: hidden;
+  overflow: visible;
   color: #303226;
   background: #fffef7;
   border: 1px solid #d8d1b8;
@@ -913,6 +959,9 @@ button {
   .panel-note {
     grid-column: 1 / -1;
   }
+  .translation-display-group {
+    grid-column: 1 / -1;
+  }
   .quran-page {
     width: min(100%, 530px);
   }
@@ -929,6 +978,11 @@ button {
     padding-right: 22px;
     padding-left: 22px;
     font-size: calc(22px * var(--arabic-scale));
+  }
+  .fixed-translation-box {
+    right: 8px;
+    left: 8px !important;
+    width: auto;
   }
 }
 @media (min-width: 821px) {

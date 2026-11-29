@@ -1759,6 +1759,123 @@ function QuranPageMarginMarkers({ markers, pageNumber, variant = "hezb" }) {
   );
 }
 
+function FixedTranslationBox({
+  containerRef,
+  location,
+  translation,
+  verse,
+  onClose,
+}) {
+  const [position, setPosition] = useState(null);
+
+  useLayoutEffect(() => {
+    let active = true;
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const updatePosition = () => {
+      if (!active) {
+        return;
+      }
+
+      const verseElement = container.querySelector(
+        `#verse-${location.sura}-${location.aya}`,
+      );
+      const page = container.querySelector(".quran-page-frame-column");
+      const tokenElement = verseElement?.firstElementChild;
+      const textNode = tokenElement?.firstChild;
+      const text = textNode?.textContent || "";
+      const firstWord = /\S+/u.exec(text);
+      let wordRect;
+
+      if (textNode && firstWord) {
+        const range = document.createRange();
+        range.setStart(textNode, firstWord.index);
+        range.setEnd(textNode, firstWord.index + firstWord[0].length);
+        wordRect = range.getBoundingClientRect();
+      } else {
+        wordRect = verseElement?.getClientRects()[0];
+      }
+
+      if (!wordRect || !page) {
+        setPosition(null);
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const pageRect = page.getBoundingClientRect();
+      const nextPosition = {
+        left: pageRect.right - containerRect.left + 12,
+        top: wordRect.top - containerRect.top,
+      };
+      setPosition((current) =>
+        current &&
+        Math.abs(current.left - nextPosition.left) < 0.1 &&
+        Math.abs(current.top - nextPosition.top) < 0.1
+          ? current
+          : nextPosition,
+      );
+    };
+
+    updatePosition();
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(container);
+    const page = container.querySelector(".quran-page");
+    if (page) {
+      observer.observe(page);
+    }
+    window.addEventListener("resize", updatePosition);
+    document.fonts?.ready.then(() => {
+      if (active) {
+        updatePosition();
+      }
+    });
+
+    return () => {
+      active = false;
+      observer.disconnect();
+      window.removeEventListener("resize", updatePosition);
+    };
+  }, [containerRef, location.sura, location.aya, verse, translation?.id]);
+
+  if (!verse?.translation || !position) {
+    return null;
+  }
+
+  return (
+    <aside
+      className="fixed-translation-box"
+      lang={translation?.languageCode || "fa"}
+      dir={translation?.direction || "rtl"}
+      style={{
+        left: `${position.left}px`,
+        top: `${position.top}px`,
+        "--translation-font-family":
+          translation?.fontList.join(", ") || '"Segoe UI", Tahoma, sans-serif',
+      }}
+      aria-label="Fixed translation"
+      aria-live="polite"
+    >
+      <div className="fixed-translation-heading">
+        <strong>{translation?.name || "Translation"}</strong>
+        <span>
+          {verse.sura}:{verse.aya}
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close fixed translation box"
+        >
+          ×
+        </button>
+      </div>
+      <p>{verse.translation}</p>
+    </aside>
+  );
+}
+
 function App() {
   const [location, setLocation] = useState(readHash);
   const [reader, setReader] = useState(null);
@@ -1770,9 +1887,11 @@ function App() {
   const [edition, setEdition] = useState(EDITIONS[0][0]);
   const [reciter, setReciter] = useState("");
   const [translationId, setTranslationId] = useState("fa.fooladvand");
-  const [showTranslation, setShowTranslation] = useState(true);
-  const [showTranslationOnHover, setShowTranslationOnHover] = useState(false);
-  const [showTranslationAtEnd, setShowTranslationAtEnd] = useState(false);
+  const [translationDisplay, setTranslationDisplay] = useState("none");
+  const showTranslation = translationDisplay === "inline";
+  const showTranslationOnHover = translationDisplay === "hover";
+  const showTranslationAtEnd = translationDisplay === "end";
+  const showFixedTranslation = translationDisplay === "fixed";
   const [showSigns, setShowSigns] = useState(true);
   const [playTranslation, setPlayTranslation] = useState(false);
   const [fontScale, setFontScale] = useState(1);
@@ -1796,6 +1915,10 @@ function App() {
   const selectedTranslation = translations.find(
     (item) => item.id === translationId,
   );
+  const fixedTranslationVerse = reader?.verses.find(
+    (verse) => verse.sura === location.sura && verse.aya === location.aya,
+  );
+  const readerColumnRef = useRef(null);
   const availableTranslations = translations
     .filter((item) => item.available)
     .sort(
@@ -2465,47 +2588,62 @@ function App() {
               </option>
             ))}
           </select>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={showTranslation}
-              onChange={(event) => setShowTranslation(event.target.checked)}
-            />
-            <span>
-              Show inline translation: (
-              {selectedTranslation?.languageName || "—"})
-            </span>
-          </label>
-          <label className="check-row translation-display-option">
-            <input
-              type="checkbox"
-              checked={showTranslationOnHover}
-              disabled={showTranslation}
-              onChange={(event) => {
-                const checked = event.target.checked;
-                setShowTranslationOnHover(checked);
-                if (checked) {
-                  setShowTranslationAtEnd(false);
-                }
-              }}
-            />
-            <span>Show translation on verse hover</span>
-          </label>
-          <label className="check-row translation-display-option">
-            <input
-              type="checkbox"
-              checked={showTranslationAtEnd}
-              disabled={showTranslation}
-              onChange={(event) => {
-                const checked = event.target.checked;
-                setShowTranslationAtEnd(checked);
-                if (checked) {
-                  setShowTranslationOnHover(false);
-                }
-              }}
-            />
-            <span>Show translation at end of page</span>
-          </label>
+          <fieldset className="translation-display-group">
+            <legend className="field-label">Translation display</legend>
+            <label className="check-row translation-display-option">
+              <input
+                type="radio"
+                name="translation-display"
+                value="none"
+                checked={translationDisplay === "none"}
+                onChange={() => setTranslationDisplay("none")}
+              />
+              <span>Hide translation</span>
+            </label>
+            <label className="check-row translation-display-option">
+              <input
+                type="radio"
+                name="translation-display"
+                value="fixed"
+                checked={showFixedTranslation}
+                onChange={() => setTranslationDisplay("fixed")}
+              />
+              <span>Fixed translation box</span>
+            </label>
+            <label className="check-row translation-display-option">
+              <input
+                type="radio"
+                name="translation-display"
+                value="inline"
+                checked={showTranslation}
+                onChange={() => setTranslationDisplay("inline")}
+              />
+              <span>
+                Show inline translation: (
+                {selectedTranslation?.languageName || "—"})
+              </span>
+            </label>
+            <label className="check-row translation-display-option">
+              <input
+                type="radio"
+                name="translation-display"
+                value="hover"
+                checked={showTranslationOnHover}
+                onChange={() => setTranslationDisplay("hover")}
+              />
+              <span>Show translation on verse hover</span>
+            </label>
+            <label className="check-row translation-display-option">
+              <input
+                type="radio"
+                name="translation-display"
+                value="end"
+                checked={showTranslationAtEnd}
+                onChange={() => setTranslationDisplay("end")}
+              />
+              <span>Show translation at end of page</span>
+            </label>
+          </fieldset>
 
           <div className="font-size-control">
             <span className="field-label">Text size</span>
@@ -2619,7 +2757,11 @@ function App() {
           )}
         </aside>
 
-        <section className="reader-column" aria-label="Quran text">
+        <section
+          className="reader-column"
+          aria-label="Quran text"
+          ref={readerColumnRef}
+        >
           {loading && (
             <div className="loading-state">Loading local Quran text…</div>
           )}
@@ -2787,6 +2929,15 @@ function App() {
                 <div aria-hidden="true" />
               </div>
             </div>
+          )}
+          {showFixedTranslation && (
+            <FixedTranslationBox
+              containerRef={readerColumnRef}
+              location={location}
+              translation={selectedTranslation}
+              verse={fixedTranslationVerse}
+              onClose={() => setTranslationDisplay("none")}
+            />
           )}
         </section>
       </main>
