@@ -157,8 +157,9 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 
-# Ignore data files except for the quran.sqlite file
+# Ignore data files except for the quran.sqlite file and sql files
 data/*
+!data/sqls/
 # Keep recitation folder placeholders without tracking audio assets.
 !data/audio/
 data/audio/*
