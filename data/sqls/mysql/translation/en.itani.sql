@@ -11,7 +11,6 @@
 #  Language: English
 #  ID: en.itani
 #  Last Update: July 19, 2013
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

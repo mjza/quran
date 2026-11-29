@@ -6,7 +6,6 @@
 --  Language: Urdu
 --  ID: ur.maududi
 --  Last Update: November 15, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

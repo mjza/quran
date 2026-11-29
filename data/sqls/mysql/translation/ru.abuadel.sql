@@ -11,7 +11,6 @@
 #  Language: Russian
 #  ID: ru.abuadel
 #  Last Update: September 15, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

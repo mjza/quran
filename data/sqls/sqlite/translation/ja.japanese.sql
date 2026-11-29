@@ -6,7 +6,6 @@
 --  Language: Japanese
 --  ID: ja.japanese
 --  Last Update: June 4, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

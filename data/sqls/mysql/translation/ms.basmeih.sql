@@ -11,7 +11,6 @@
 #  Language: Malay
 #  ID: ms.basmeih
 #  Last Update: September 7, 2012
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

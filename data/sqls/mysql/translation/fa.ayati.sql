@@ -11,7 +11,6 @@
 #  Language: Persian
 #  ID: fa.ayati
 #  Last Update: August 1, 2012
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

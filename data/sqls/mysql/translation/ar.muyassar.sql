@@ -11,7 +11,6 @@
 #  Language: Arabic
 #  ID: ar.muyassar
 #  Last Update: January 7, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

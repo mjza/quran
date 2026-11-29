@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.wahiduddin
 --  Last Update: August 25, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

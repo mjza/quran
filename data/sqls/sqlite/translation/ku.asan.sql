@@ -6,7 +6,6 @@
 --  Language: Kurdish
 --  ID: ku.asan
 --  Last Update: September 14, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

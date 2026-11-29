@@ -11,7 +11,6 @@
 #  Language: Urdu
 #  ID: ur.najafi
 #  Last Update: August 19, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

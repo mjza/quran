@@ -11,7 +11,6 @@
 #  Language: Bosnian
 #  ID: bs.korkut
 #  Last Update: May 22, 2013
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

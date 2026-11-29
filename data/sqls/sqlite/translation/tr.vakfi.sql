@@ -6,7 +6,6 @@
 --  Language: Turkish
 --  ID: tr.vakfi
 --  Last Update: June 4, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

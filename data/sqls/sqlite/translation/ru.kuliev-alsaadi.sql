@@ -6,7 +6,6 @@
 --  Language: Russian
 --  ID: ru.kuliev-alsaadi
 --  Last Update: October 4, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

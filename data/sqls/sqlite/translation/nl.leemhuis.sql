@@ -6,7 +6,6 @@
 --  Language: Dutch
 --  ID: nl.leemhuis
 --  Last Update: August 5, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

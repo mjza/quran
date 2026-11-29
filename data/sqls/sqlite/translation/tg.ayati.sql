@@ -6,7 +6,6 @@
 --  Language: Tajik
 --  ID: tg.ayati
 --  Last Update: August 4, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Swedish
 --  ID: sv.bernstrom
 --  Last Update: July 30, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.sahih
 --  Last Update: April 24, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

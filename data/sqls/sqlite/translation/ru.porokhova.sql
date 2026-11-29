@@ -6,7 +6,6 @@
 --  Language: Russian
 --  ID: ru.porokhova
 --  Last Update: August 16, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

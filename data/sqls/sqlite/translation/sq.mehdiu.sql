@@ -6,7 +6,6 @@
 --  Language: Albanian
 --  ID: sq.mehdiu
 --  Last Update: December 1, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -11,7 +11,6 @@
 #  Language: Turkish
 #  ID: tr.diyanet
 #  Last Update: December 27, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

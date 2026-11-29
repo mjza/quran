@@ -11,7 +11,6 @@
 #  Language: Pashto
 #  ID: ps.abdulwali
 #  Last Update: June 29, 2016
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

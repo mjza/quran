@@ -11,7 +11,6 @@
 #  Language: Persian
 #  ID: fa.safavi
 #  Last Update: April 11, 2022
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

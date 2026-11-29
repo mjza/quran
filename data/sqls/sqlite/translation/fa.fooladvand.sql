@@ -6,7 +6,6 @@
 --  Language: Persian
 --  ID: fa.fooladvand
 --  Last Update: May 3, 2022
---  Source: Tanzil.net
 --
 -- ------------------------------------------------------------------
 

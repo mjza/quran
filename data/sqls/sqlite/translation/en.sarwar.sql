@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.sarwar
 --  Last Update: July 30, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

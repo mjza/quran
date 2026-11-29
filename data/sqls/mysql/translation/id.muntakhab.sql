@@ -11,7 +11,6 @@
 #  Language: Indonesian
 #  ID: id.muntakhab
 #  Last Update: April 28, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

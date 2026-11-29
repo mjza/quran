@@ -11,7 +11,6 @@
 #  Language: Persian
 #  ID: fa.ghomshei
 #  Last Update: July 17, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

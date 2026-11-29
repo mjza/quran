@@ -6,7 +6,6 @@
 --  Language: Swahili
 --  ID: sw.barwani
 --  Last Update: August 16, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

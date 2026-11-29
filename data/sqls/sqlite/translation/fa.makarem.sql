@@ -6,7 +6,6 @@
 --  Language: Persian
 --  ID: fa.makarem
 --  Last Update: January 22, 2014
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

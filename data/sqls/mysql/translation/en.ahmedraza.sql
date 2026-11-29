@@ -11,7 +11,6 @@
 #  Language: English
 #  ID: en.ahmedraza
 #  Last Update: July 17, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

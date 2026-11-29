@@ -11,7 +11,6 @@
 #  Language: Spanish
 #  ID: es.cortes
 #  Last Update: August 12, 2014
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

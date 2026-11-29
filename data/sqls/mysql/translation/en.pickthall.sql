@@ -11,7 +11,6 @@
 #  Language: English
 #  ID: en.pickthall
 #  Last Update: September 4, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

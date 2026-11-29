@@ -11,7 +11,6 @@
 #  Language: German
 #  ID: de.bubenheim
 #  Last Update: July 17, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

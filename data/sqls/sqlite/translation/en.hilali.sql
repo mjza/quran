@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.hilali
 --  Last Update: December 13, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Amazigh
 --  ID: ber.mensur
 --  Last Update: July 24, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

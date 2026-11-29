@@ -11,7 +11,6 @@
 #  Language: Urdu
 #  ID: ur.jawadi
 #  Last Update: December 24, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

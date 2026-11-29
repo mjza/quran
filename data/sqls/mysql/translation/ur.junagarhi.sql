@@ -11,7 +11,6 @@
 #  Language: Urdu
 #  ID: ur.junagarhi
 #  Last Update: April 25, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

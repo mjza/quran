@@ -11,7 +11,6 @@
 #  Language: Persian
 #  ID: fa.mojtabavi
 #  Last Update: April 16, 2012
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

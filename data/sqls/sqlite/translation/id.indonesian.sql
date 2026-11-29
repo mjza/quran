@@ -6,7 +6,6 @@
 --  Language: Indonesian
 --  ID: id.indonesian
 --  Last Update: June 4, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

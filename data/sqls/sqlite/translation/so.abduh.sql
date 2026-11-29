@@ -6,7 +6,6 @@
 --  Language: Somali
 --  ID: so.abduh
 --  Last Update: August 16, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

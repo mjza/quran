@@ -11,7 +11,6 @@
 #  Language: English
 #  ID: en.ahmedali
 #  Last Update: August 28, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Turkish
 --  ID: tr.golpinarli
 --  Last Update: September 14, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

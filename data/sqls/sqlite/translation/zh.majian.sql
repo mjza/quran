@@ -6,7 +6,6 @@
 --  Language: Chinese
 --  ID: zh.majian
 --  Last Update: January 7, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

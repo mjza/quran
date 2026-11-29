@@ -11,7 +11,6 @@
 #  Language: Czech
 #  ID: cs.hrbek
 #  Last Update: August 16, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

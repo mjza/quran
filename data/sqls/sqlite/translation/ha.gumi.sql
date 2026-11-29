@@ -6,7 +6,6 @@
 --  Language: Hausa
 --  ID: ha.gumi
 --  Last Update: August 16, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

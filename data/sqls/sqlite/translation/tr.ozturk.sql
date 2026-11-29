@@ -6,7 +6,6 @@
 --  Language: Turkish
 --  ID: tr.ozturk
 --  Last Update: June 4, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

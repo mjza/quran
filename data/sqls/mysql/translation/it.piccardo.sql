@@ -11,7 +11,6 @@
 #  Language: Italian
 #  ID: it.piccardo
 #  Last Update: January 2, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

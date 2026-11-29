@@ -11,7 +11,6 @@
 #  Language: French
 #  ID: fr.hamidullah
 #  Last Update: July 18, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

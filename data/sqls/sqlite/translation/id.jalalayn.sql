@@ -6,7 +6,6 @@
 --  Language: Indonesian
 --  ID: id.jalalayn
 --  Last Update: July 27, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -11,7 +11,6 @@
 #  Language: Arabic
 #  ID: ar.jalalayn
 #  Last Update: December 1, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

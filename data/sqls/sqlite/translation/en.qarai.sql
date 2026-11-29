@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.qarai
 --  Last Update: April 11, 2022
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

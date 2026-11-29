@@ -11,7 +11,6 @@
 #  Language: Russian
 #  ID: ru.muntahab
 #  Last Update: May 29, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

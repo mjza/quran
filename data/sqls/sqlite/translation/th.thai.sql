@@ -6,7 +6,6 @@
 --  Language: Thai
 --  ID: th.thai
 --  Last Update: October 10, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

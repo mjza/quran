@@ -11,7 +11,6 @@
 #  Language: Bosnian
 #  ID: bs.mlivo
 #  Last Update: August 24, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

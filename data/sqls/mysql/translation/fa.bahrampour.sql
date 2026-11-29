@@ -11,7 +11,6 @@
 #  Language: Persian
 #  ID: fa.bahrampour
 #  Last Update: November 29, 2013
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

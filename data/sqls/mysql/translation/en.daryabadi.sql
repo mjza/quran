@@ -11,7 +11,6 @@
 #  Language: English
 #  ID: en.daryabadi
 #  Last Update: August 16, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

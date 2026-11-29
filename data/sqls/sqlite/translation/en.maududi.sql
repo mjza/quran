@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.maududi
 --  Last Update: May 10, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

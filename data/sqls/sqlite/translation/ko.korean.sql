@@ -6,7 +6,6 @@
 --  Language: Korean
 --  ID: ko.korean
 --  Last Update: July 15, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Sindhi
 --  ID: sd.amroti
 --  Last Update: April 9, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

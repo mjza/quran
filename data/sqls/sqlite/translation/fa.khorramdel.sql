@@ -6,7 +6,6 @@
 --  Language: Persian
 --  ID: fa.khorramdel
 --  Last Update: March 19, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

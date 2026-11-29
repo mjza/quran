@@ -11,7 +11,6 @@
 #  Language: Turkish
 #  ID: tr.yildirim
 #  Last Update: September 14, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

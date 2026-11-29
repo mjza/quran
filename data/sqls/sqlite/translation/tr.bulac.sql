@@ -6,7 +6,6 @@
 --  Language: Turkish
 --  ID: tr.bulac
 --  Last Update: August 16, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

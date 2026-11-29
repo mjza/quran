@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.arberry
 --  Last Update: July 31, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

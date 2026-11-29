@@ -11,7 +11,6 @@
 #  Language: Russian
 #  ID: ru.kalam
 #  Last Update: April 12, 2023
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

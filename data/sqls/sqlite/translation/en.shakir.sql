@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.shakir
 --  Last Update: June 22, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

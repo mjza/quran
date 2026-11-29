@@ -11,7 +11,6 @@
 #  Language: German
 #  ID: de.zaidan
 #  Last Update: June 4, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

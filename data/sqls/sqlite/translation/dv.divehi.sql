@@ -6,7 +6,6 @@
 --  Language: Divehi
 --  ID: dv.divehi
 --  Last Update: May 3, 2022
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

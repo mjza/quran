@@ -11,7 +11,6 @@
 #  Language: Persian
 #  ID: fa.ansarian
 #  Last Update: July 6, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

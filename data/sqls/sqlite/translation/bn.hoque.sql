@@ -6,7 +6,6 @@
 --  Language: Bengali
 --  ID: bn.hoque
 --  Last Update: July 19, 2013
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

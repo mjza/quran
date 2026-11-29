@@ -11,7 +11,6 @@
 #  Language: Hindi
 #  ID: hi.hindi
 #  Last Update: January 12, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

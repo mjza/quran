@@ -11,7 +11,6 @@
 #  Language: Amharic 
 #  ID: am.sadiq
 #  Last Update: August 3, 2012
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Russian
 --  ID: ru.krachkovsky
 --  Last Update: September 20, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Malayalam
 --  ID: ml.karakunnu
 --  Last Update: April 2, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

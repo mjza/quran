@@ -11,7 +11,6 @@
 #  Language: Urdu
 #  ID: ur.kanzuliman
 #  Last Update: March 17, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

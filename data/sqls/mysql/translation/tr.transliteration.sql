@@ -11,7 +11,6 @@
 #  Language: Turkish
 #  ID: tr.transliteration
 #  Last Update: September 15, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Hindi
 --  ID: hi.farooq
 --  Last Update: March 18, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

@@ -11,7 +11,6 @@
 #  Language: Russian
 #  ID: ru.sablukov
 #  Last Update: October 4, 2010
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Tamil
 --  ID: ta.tamil
 --  Last Update: August 16, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

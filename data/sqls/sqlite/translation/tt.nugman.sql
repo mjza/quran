@@ -6,7 +6,6 @@
 --  Language: Tatar
 --  ID: tt.nugman
 --  Last Update: August 16, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

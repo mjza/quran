@@ -11,7 +11,6 @@
 #  Language: German
 #  ID: de.aburida
 #  Last Update: August 19, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

@@ -6,7 +6,6 @@
 --  Language: Persian
 --  ID: fa.khorramshahi
 --  Last Update: July 27, 2012
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

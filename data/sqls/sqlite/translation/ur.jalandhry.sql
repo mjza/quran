@@ -6,7 +6,6 @@
 --  Language: Urdu
 --  ID: ur.jalandhry
 --  Last Update: December 24, 2010
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

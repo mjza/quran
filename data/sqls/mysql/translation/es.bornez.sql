@@ -11,7 +11,6 @@
 #  Language: Spanish
 #  ID: es.bornez
 #  Last Update: July 15, 2014
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

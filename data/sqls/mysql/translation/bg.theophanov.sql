@@ -11,7 +11,6 @@
 #  Language: Bulgarian
 #  ID: bg.theophanov
 #  Last Update: August 12, 2014
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

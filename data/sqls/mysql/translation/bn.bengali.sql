@@ -11,7 +11,6 @@
 #  Language: Bengali
 #  ID: bn.bengali
 #  Last Update: April 30, 2011
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

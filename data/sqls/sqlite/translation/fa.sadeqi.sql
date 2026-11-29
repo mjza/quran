@@ -6,7 +6,6 @@
 --  Language: Persian
 --  ID: fa.sadeqi
 --  Last Update: August 1, 2011
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 

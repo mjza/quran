@@ -11,7 +11,6 @@
 #  Language: English
 #  ID: en.yusufali
 #  Last Update: May 10, 2013
-#  Source: Tanzil.net
 #
 # --------------------------------------------------------------------
 

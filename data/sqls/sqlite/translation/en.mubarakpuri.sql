@@ -6,7 +6,6 @@
 --  Language: English
 --  ID: en.mubarakpuri
 --  Last Update: June 20, 2015
---  Source: Tanzil.net
 --
 -- --------------------------------------------------------------------
 
