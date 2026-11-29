@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS `quran_text_uthmani`;
+
 CREATE TABLE `quran_text_uthmani` (
     "index" INTEGER PRIMARY KEY AUTOINCREMENT,
     "sura" INTEGER NOT NULL DEFAULT 0,
