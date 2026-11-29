@@ -193,6 +193,9 @@ button {
   outline: none;
   font-size: 12px;
 }
+.control-panel select option.popular-translation {
+  background-color: var(--green-pale);
+}
 .control-panel select:focus,
 .location-fields input:focus,
 .sura-search-input:focus {

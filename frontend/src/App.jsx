@@ -1713,15 +1713,13 @@ function App() {
   const selectedTranslation = translations.find(
     (item) => item.id === translationId,
   );
-  const availableTranslations = translations.filter(
-    (item) => item.available,
-  );
-  const popularTranslations = availableTranslations.filter(
-    (item) => item.popular,
-  );
-  const otherTranslations = availableTranslations.filter(
-    (item) => !item.popular,
-  );
+  const availableTranslations = translations
+    .filter((item) => item.available)
+    .sort(
+      (a, b) =>
+        a.languageName.localeCompare(b.languageName) ||
+        a.name.localeCompare(b.name),
+    );
 
   const activateReaderPage = useCallback(
     (data, selectedEdition, selectedTranslationId) => {
@@ -1967,23 +1965,25 @@ function App() {
       requestJson("/api/reciters", controller.signal),
       requestJson("/api/translations", controller.signal),
     ])
-      .then(([chapterList, juzList, hezbList, reciterList, translationList]) => {
-        const installedTranslations = translationList.filter(
-          (item) => item.available,
-        );
-        setSuras(chapterList);
-        setJuzStarts(juzList);
-        setHezbStarts(hezbList);
-        setReciters(reciterList);
-        setTranslations(installedTranslations);
-        setReciter(reciterList[0]?.id || "");
-        setTranslationId(
-          installedTranslations.find((item) => item.id === "fa.fooladvand")
-            ?.id ||
-            installedTranslations[0]?.id ||
-            "",
-        );
-      })
+      .then(
+        ([chapterList, juzList, hezbList, reciterList, translationList]) => {
+          const installedTranslations = translationList.filter(
+            (item) => item.available,
+          );
+          setSuras(chapterList);
+          setJuzStarts(juzList);
+          setHezbStarts(hezbList);
+          setReciters(reciterList);
+          setTranslations(installedTranslations);
+          setReciter(reciterList[0]?.id || "");
+          setTranslationId(
+            installedTranslations.find((item) => item.id === "fa.fooladvand")
+              ?.id ||
+              installedTranslations[0]?.id ||
+              "",
+          );
+        },
+      )
       .catch((requestError) => {
         if (requestError.name !== "AbortError") {
           setError(requestError.message);
@@ -2358,17 +2358,7 @@ function App() {
             />
             <span>Show recitation signs</span>
           </label>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={showTranslation}
-              onChange={(event) => setShowTranslation(event.target.checked)}
-            />
-            <span>
-              Show {selectedTranslation?.name || "translation"} (
-              {selectedTranslation?.languageName || "—"})
-            </span>
-          </label>
+
           <label className="field-label" htmlFor="translation-select">
             Translation
           </label>
@@ -2382,27 +2372,27 @@ function App() {
               setPlayTranslation(false);
             }}
           >
-            {popularTranslations.length > 0 && (
-              <optgroup label="Popular">
-                {popularTranslations.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} {item.hasAudio ? "♫" : ""} —{" "}
-                    {item.languageName}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {otherTranslations.length > 0 && (
-              <optgroup label="Other available translations">
-                {otherTranslations.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} {item.hasAudio ? "♫" : ""} —{" "}
-                    {item.languageName}
-                  </option>
-                ))}
-              </optgroup>
-            )}
+            {availableTranslations.map((item) => (
+              <option
+                key={item.id}
+                value={item.id}
+                className={item.popular ? "popular-translation" : undefined}
+              >
+                {item.languageName}: {item.name} {item.hasAudio ? "♫" : ""}
+              </option>
+            ))}
           </select>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={showTranslation}
+              onChange={(event) => setShowTranslation(event.target.checked)}
+            />
+            <span>
+              Show inline translation: (
+              {selectedTranslation?.languageName || "—"})
+            </span>
+          </label>
 
           <div className="font-size-control">
             <span className="field-label">Text size</span>
