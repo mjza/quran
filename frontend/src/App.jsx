@@ -31,9 +31,7 @@ function hasBasmalaAya(sura) {
 }
 
 function playbackRateToSliderPosition(rate) {
-  return rate <= 1
-    ? ((rate - 0.25) / 0.75) * 50
-    : 50 + ((rate - 1) / 1) * 50;
+  return rate <= 1 ? ((rate - 0.25) / 0.75) * 50 : 50 + ((rate - 1) / 1) * 50;
 }
 
 function sliderPositionToPlaybackRate(position) {
@@ -2226,9 +2224,15 @@ function App() {
   const audioUrl = isBasmalaPrelude
     ? `/api/audio/1/1${reciter ? `?reciter=${encodeURIComponent(reciter)}` : ""}`
     : `/api/audio/${location.sura}/${location.aya}${reciter ? `?reciter=${encodeURIComponent(reciter)}` : ""}`;
+  const audioFileName = isBasmalaPrelude
+    ? `${location.sura}-0-${reciter}`
+    : `${location.sura}-${location.aya}-${reciter}`;
   const translationAudioUrl = `/api/translation-audio/${location.sura}/${location.aya}?translation=${encodeURIComponent(translationId)}`;
+  const translationAudioFileName = `${location.sura}-${location.aya}-${translationId}`;
   const currentAudioUrl =
     audioTrack === "translation" ? translationAudioUrl : audioUrl;
+  const currentAudioFileName =
+    audioTrack === "translation" ? translationAudioFileName : audioFileName;
   const isAudioMuted = audioVolume === 0;
 
   useEffect(() => {
@@ -2986,7 +2990,7 @@ function App() {
             <a
               className="audio-control-button audio-download"
               href={currentAudioUrl}
-              download
+              download={currentAudioFileName}
               aria-label="Download audio"
               title="Download audio"
             >
@@ -3019,7 +3023,11 @@ function App() {
                   playbackRate={playbackRate}
                   onPlaybackRateChange={setPlaybackRate}
                 />
-                <a href={currentAudioUrl} download>
+                <a
+                  href={currentAudioUrl}
+                  download={currentAudioFileName}
+                  className="audio-overflow-download"
+                >
                   Download audio
                 </a>
                 <button
