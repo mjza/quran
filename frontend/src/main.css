@@ -629,7 +629,7 @@ button {
 .translation-line,
 .translation-basmala {
   color: #5f665c;
-  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--translation-font-family, "Segoe UI", Tahoma, sans-serif);
   font-size: 14px;
   line-height: 1.8;
   text-align: justify;
@@ -638,6 +638,14 @@ button {
   margin: 0 0 4px;
   text-align-last: justify;
   white-space: nowrap;
+}
+.translation-line.translation-no-justify {
+  text-align: start;
+  text-align-last: auto;
+}
+.translation-basmala.translation-no-justify {
+  text-align: center;
+  text-align-last: auto;
 }
 .translation-playing {
   background-color: #dbeafe;

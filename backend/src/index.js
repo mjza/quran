@@ -9,6 +9,7 @@ import {
   PAGE_STARTS,
   RUB_EL_HIZB_STARTS,
   SURA_METADATA,
+  TRANSLATIONS,
 } from "./data.js";
 
 const backendDirectory = path.resolve(
@@ -28,7 +29,6 @@ const translationAudioDirectory = path.join(
   "data",
   "audio",
   "translations",
-  "Persian_Fooladvand_Hedayatfar_40Kbps",
 );
 const port = Number(process.env.PORT || 3001);
 
@@ -37,6 +37,15 @@ if (!fs.existsSync(databasePath)) {
 }
 
 const db = new Database(databasePath);
+const translationsById = new Map(
+  TRANSLATIONS.map((translation) => [translation.id, translation]),
+);
+const translationTables = new Set(
+  db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table'")
+    .all()
+    .map(({ name }) => name),
+);
 const editions = new Set([
   "quran_text_simple",
   "quran_text_simple_clean",
@@ -167,6 +176,13 @@ function selectedEdition(value) {
   return editions.has(value) ? value : null;
 }
 
+function selectedTranslation(value) {
+  const translation = translationsById.get(value || "fa.fooladvand");
+  return translation && translationTables.has(translation.tableName)
+    ? translation
+    : null;
+}
+
 function normalizeArabic(text) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").replace(/ٱ/g, "ا");
 }
@@ -229,6 +245,15 @@ app.get("/api/hezb", (_request, response) => {
   );
 });
 
+app.get("/api/translations", (_request, response) => {
+  response.json(
+    TRANSLATIONS.map(({ tableName, ...translation }) => ({
+      ...translation,
+      available: translationTables.has(tableName),
+    })),
+  );
+});
+
 app.get("/api/pages/:page", (request, response) => {
   const page = positiveInteger(request.params.page, "page");
   if (!page || page > 604) {
@@ -257,17 +282,21 @@ app.get("/api/reader", (request, response) => {
   const edition = selectedEdition(
     request.query.edition || "quran_text_uthmani",
   );
+  const translation = selectedTranslation(request.query.translation);
 
   if (
     !sura ||
     sura > 114 ||
     aya === null ||
     !edition ||
+    !translation ||
     (aya === 0 && !hasBasmalaAya(sura))
   ) {
     response
       .status(400)
-      .json({ error: "Provide a valid sura, aya, and text edition." });
+      .json({
+        error: "Provide a valid sura, aya, text edition, and available translation.",
+      });
     return;
   }
 
@@ -297,7 +326,9 @@ app.get("/api/reader", (request, response) => {
     .prepare(`SELECT text FROM ${edition} WHERE sura = 1 AND aya = 1`)
     .get().text;
   const basmalaTranslation = db
-    .prepare("SELECT text FROM fa_fooladvand WHERE sura = 1 AND aya = 1")
+    .prepare(
+      `SELECT text FROM ${translation.tableName} WHERE sura = 1 AND aya = 1`,
+    )
     .get().text;
   const verses = db
     .prepare(
@@ -305,7 +336,7 @@ app.get("/api/reader", (request, response) => {
     SELECT base.sura, base.aya, edition.text AS text, translation.text AS translation
     FROM quran_text_uthmani AS base
     JOIN ${edition} AS edition ON edition."index" = base."index"
-    LEFT JOIN fa_fooladvand AS translation
+    LEFT JOIN ${translation.tableName} AS translation
       ON translation.sura = base.sura AND translation.aya = base.aya
     WHERE base."index" BETWEEN ? AND ?
     ORDER BY base."index"
@@ -345,6 +376,7 @@ app.get("/api/reader", (request, response) => {
       start: { sura: page.startSura, aya: page.startAya },
       end: { sura: page.endSura, aya: page.endAya },
     },
+    translationId: translation.id,
     current: { sura, aya: verseAya, juz: getJuzNumber(sura, verseAya) },
     verses: displayVerses,
   });
@@ -391,11 +423,16 @@ app.get("/api/audio/:sura/:aya", (request, response) => {
 app.get("/api/translation-audio/:sura/:aya", (request, response) => {
   const sura = positiveInteger(request.params.sura, "sura");
   const aya = nonNegativeInteger(request.params.aya);
+  const translation = translationsById.get(
+    request.query.translation || "fa.fooladvand",
+  );
 
   if (
     !sura ||
     sura > 114 ||
     aya === null ||
+    !translation ||
+    !translation.hasAudio ||
     (aya === 0 && !hasBasmalaAya(sura))
   ) {
     response.status(400).json({ error: "Invalid translation audio request." });
@@ -406,6 +443,7 @@ app.get("/api/translation-audio/:sura/:aya", (request, response) => {
   const audioAya = aya === 0 ? 1 : aya;
   const audioPath = path.join(
     translationAudioDirectory,
+    translation.id,
     `${String(audioSura).padStart(3, "0")}${String(audioAya).padStart(3, "0")}.mp3`,
   );
   if (!fs.existsSync(audioPath)) {

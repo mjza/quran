@@ -753,6 +753,7 @@ function addPersianLineTatweel(tokens, widths, contentWidth, tatweelWidth) {
 function QuranLines({
   verses,
   suras,
+  translation,
   showTranslation,
   showSigns,
   juzStarts,
@@ -780,6 +781,11 @@ function QuranLines({
     return groups;
   }, [streams.translationTokens]);
   const fontStyle = { "--arabic-scale": fontScale };
+  const translationStyle = {
+    ...fontStyle,
+    "--translation-font-family":
+      translation?.fontList.join(", ") || '"Segoe UI", Tahoma, sans-serif',
+  };
   const [hoveredVerse, setHoveredVerse] = useState(null);
   const [isDesktopViewport, setIsDesktopViewport] = useState(
     () => window.innerWidth > 820,
@@ -912,7 +918,14 @@ function QuranLines({
       observer.disconnect();
       window.removeEventListener("resize", measureLines);
     };
-  }, [streams, showTranslation, fontScale, pageNumber, isDesktopViewport]);
+  }, [
+    streams,
+    showTranslation,
+    fontScale,
+    pageNumber,
+    isDesktopViewport,
+    translation?.id,
+  ]);
 
   const seenVerses = new Set();
   const renderAyaFragment = (tokens, key) => {
@@ -1202,7 +1215,9 @@ function QuranLines({
 
   const renderTranslationLine = (line, index, sura, isLastLine) => {
     const verseGroups = [];
-    const displayTokens = line.addTatweel
+    const addTranslationTatweel =
+      line.addTatweel && translation?.languageCode === "fa";
+    const displayTokens = addTranslationTatweel
       ? addPersianLineTatweel(
           line.tokens,
           lineMaps.translationTokenWidths,
@@ -1226,10 +1241,13 @@ function QuranLines({
     return (
       <div
         className={`translation-line ${
-          line.addTatweel ? "translation-extended" : ""
+          addTranslationTatweel ? "translation-extended" : ""
+        } ${
+          translation?.noJustify ? "translation-no-justify" : ""
         } ${isLastLine ? "last-in-stream" : ""}`}
-        lang="fa"
-        dir="rtl"
+        lang={translation?.languageCode || "fa"}
+        dir={translation?.direction || "rtl"}
+        style={translationStyle}
         key={`translation-line-${sura}-${index}`}
       >
         {verseGroups.map((group, groupIndex) => {
@@ -1322,9 +1340,12 @@ function QuranLines({
 
     return (
       <div
-        className="translation-basmala"
-        lang="fa"
-        dir="rtl"
+        className={`translation-basmala ${
+          translation?.noJustify ? "translation-no-justify" : ""
+        }`}
+        lang={translation?.languageCode || "fa"}
+        dir={translation?.direction || "rtl"}
+        style={translationStyle}
         key={`translation-basmala-${basmalaTranslation.sura}:${basmalaTranslation.aya}`}
       >
         {basmalaTranslation.translation.trimEnd()}
@@ -1436,6 +1457,9 @@ function QuranLines({
       <div
         ref={translationMeasureRef}
         className="quran-text quran-line-measure translation-stream-measure"
+        lang={translation?.languageCode || "fa"}
+        dir={translation?.direction || "rtl"}
+        style={translationStyle}
         aria-hidden="true"
       >
         {showTranslation &&
@@ -1445,7 +1469,7 @@ function QuranLines({
             </div>
           ))}
       </div>
-      <div className="quran-text" style={fontStyle}>
+      <div className="quran-text" style={translationStyle}>
         {lineMaps && output}
       </div>
     </>
@@ -1661,8 +1685,10 @@ function App() {
   const [juzStarts, setJuzStarts] = useState([]);
   const [hezbStarts, setHezbStarts] = useState([]);
   const [reciters, setReciters] = useState([]);
+  const [translations, setTranslations] = useState([]);
   const [edition, setEdition] = useState(EDITIONS[0][0]);
   const [reciter, setReciter] = useState("");
+  const [translationId, setTranslationId] = useState("fa.fooladvand");
   const [showTranslation, setShowTranslation] = useState(true);
   const [showSigns, setShowSigns] = useState(true);
   const [playTranslation, setPlayTranslation] = useState(false);
@@ -1684,66 +1710,98 @@ function App() {
   const pageNavigationLastStartedAtRef = useRef(0);
   const pageNavigationTargetRef = useRef(null);
 
-  const activateReaderPage = useCallback((data, selectedEdition) => {
-    const pageNumber = data.page.number;
-    activePageRef.current = { edition: selectedEdition, pageNumber };
+  const selectedTranslation = translations.find(
+    (item) => item.id === translationId,
+  );
+  const availableTranslations = translations.filter(
+    (item) => item.available,
+  );
+  const popularTranslations = availableTranslations.filter(
+    (item) => item.popular,
+  );
+  const otherTranslations = availableTranslations.filter(
+    (item) => !item.popular,
+  );
 
-    for (const [key, cachedPage] of pageCacheRef.current) {
-      if (
-        cachedPage.edition !== selectedEdition ||
-        Math.abs(cachedPage.page.number - pageNumber) > 1
-      ) {
-        pageCacheRef.current.delete(key);
+  const activateReaderPage = useCallback(
+    (data, selectedEdition, selectedTranslationId) => {
+      const pageNumber = data.page.number;
+      activePageRef.current = {
+        edition: selectedEdition,
+        translationId: selectedTranslationId,
+        pageNumber,
+      };
+
+      for (const [key, cachedPage] of pageCacheRef.current) {
+        if (
+          cachedPage.edition !== selectedEdition ||
+          cachedPage.translationId !== selectedTranslationId ||
+          Math.abs(cachedPage.page.number - pageNumber) > 1
+        ) {
+          pageCacheRef.current.delete(key);
+        }
       }
-    }
 
-    pageCacheRef.current.set(`${selectedEdition}:${pageNumber}`, data);
-  }, []);
-
-  const loadPageData = useCallback((pageNumber, selectedEdition) => {
-    const key = `${selectedEdition}:${pageNumber}`;
-    const cachedPage = pageCacheRef.current.get(key);
-    if (cachedPage) {
-      return Promise.resolve(cachedPage);
-    }
-
-    const existingRequest = pageRequestsRef.current.get(key);
-    if (existingRequest) {
-      return existingRequest;
-    }
-
-    const request = (async () => {
-      const bounds = await requestJson(`/api/pages/${pageNumber}`);
-      const data = await requestJson(
-        `/api/reader?sura=${bounds.startSura}&aya=${bounds.startAya}&edition=${selectedEdition}`,
+      pageCacheRef.current.set(
+        `${selectedEdition}:${selectedTranslationId}:${pageNumber}`,
+        data,
       );
-      const readerData = { ...data, edition: selectedEdition };
-      const activePage = activePageRef.current;
-      if (
-        !activePage ||
-        (activePage.edition === selectedEdition &&
-          Math.abs(activePage.pageNumber - pageNumber) <= 1)
-      ) {
-        pageCacheRef.current.set(key, readerData);
-      }
-      return readerData;
-    })();
+    },
+    [],
+  );
 
-    pageRequestsRef.current.set(key, request);
-    request.then(
-      () => {
-        if (pageRequestsRef.current.get(key) === request) {
-          pageRequestsRef.current.delete(key);
+  const loadPageData = useCallback(
+    (pageNumber, selectedEdition, selectedTranslationId) => {
+      const key = `${selectedEdition}:${selectedTranslationId}:${pageNumber}`;
+      const cachedPage = pageCacheRef.current.get(key);
+      if (cachedPage) {
+        return Promise.resolve(cachedPage);
+      }
+
+      const existingRequest = pageRequestsRef.current.get(key);
+      if (existingRequest) {
+        return existingRequest;
+      }
+
+      const request = (async () => {
+        const bounds = await requestJson(`/api/pages/${pageNumber}`);
+        const data = await requestJson(
+          `/api/reader?sura=${bounds.startSura}&aya=${bounds.startAya}&edition=${selectedEdition}&translation=${encodeURIComponent(selectedTranslationId)}`,
+        );
+        const readerData = {
+          ...data,
+          edition: selectedEdition,
+          translationId: selectedTranslationId,
+        };
+        const activePage = activePageRef.current;
+        if (
+          !activePage ||
+          (activePage.edition === selectedEdition &&
+            activePage.translationId === selectedTranslationId &&
+            Math.abs(activePage.pageNumber - pageNumber) <= 1)
+        ) {
+          pageCacheRef.current.set(key, readerData);
         }
-      },
-      () => {
-        if (pageRequestsRef.current.get(key) === request) {
-          pageRequestsRef.current.delete(key);
-        }
-      },
-    );
-    return request;
-  }, []);
+        return readerData;
+      })();
+
+      pageRequestsRef.current.set(key, request);
+      request.then(
+        () => {
+          if (pageRequestsRef.current.get(key) === request) {
+            pageRequestsRef.current.delete(key);
+          }
+        },
+        () => {
+          if (pageRequestsRef.current.get(key) === request) {
+            pageRequestsRef.current.delete(key);
+          }
+        },
+      );
+      return request;
+    },
+    [],
+  );
 
   const currentSura = useMemo(
     () => suras.find((item) => item.number === location.sura),
@@ -1847,7 +1905,7 @@ function App() {
   const audioUrl = isBasmalaPrelude
     ? `/api/audio/1/1${reciter ? `?reciter=${encodeURIComponent(reciter)}` : ""}`
     : `/api/audio/${location.sura}/${location.aya}${reciter ? `?reciter=${encodeURIComponent(reciter)}` : ""}`;
-  const translationAudioUrl = `/api/translation-audio/${location.sura}/${location.aya}`;
+  const translationAudioUrl = `/api/translation-audio/${location.sura}/${location.aya}?translation=${encodeURIComponent(translationId)}`;
   const currentAudioUrl =
     audioTrack === "translation" ? translationAudioUrl : audioUrl;
 
@@ -1907,13 +1965,24 @@ function App() {
       requestJson("/api/juz", controller.signal),
       requestJson("/api/hezb", controller.signal),
       requestJson("/api/reciters", controller.signal),
+      requestJson("/api/translations", controller.signal),
     ])
-      .then(([chapterList, juzList, hezbList, reciterList]) => {
+      .then(([chapterList, juzList, hezbList, reciterList, translationList]) => {
+        const installedTranslations = translationList.filter(
+          (item) => item.available,
+        );
         setSuras(chapterList);
         setJuzStarts(juzList);
         setHezbStarts(hezbList);
         setReciters(reciterList);
+        setTranslations(installedTranslations);
         setReciter(reciterList[0]?.id || "");
+        setTranslationId(
+          installedTranslations.find((item) => item.id === "fa.fooladvand")
+            ?.id ||
+            installedTranslations[0]?.id ||
+            "",
+        );
       })
       .catch((requestError) => {
         if (requestError.name !== "AbortError") {
@@ -1934,6 +2003,7 @@ function App() {
 
     const alreadyLoaded =
       reader?.edition === edition &&
+      reader?.translationId === translationId &&
       reader.verses.some(
         (verse) => verse.sura === location.sura && verse.aya === location.aya,
       );
@@ -1945,12 +2015,13 @@ function App() {
     const cachedPage = Array.from(pageCacheRef.current.values()).find(
       (pageData) =>
         pageData.edition === edition &&
+        pageData.translationId === translationId &&
         pageData.verses.some(
           (verse) => verse.sura === location.sura && verse.aya === location.aya,
         ),
     );
     if (cachedPage) {
-      activateReaderPage(cachedPage, edition);
+      activateReaderPage(cachedPage, edition, translationId);
       setReader(cachedPage);
       setLoading(false);
       setError("");
@@ -1961,12 +2032,12 @@ function App() {
     setLoading(true);
     setError("");
     requestJson(
-      `/api/reader?sura=${location.sura}&aya=${location.aya}&edition=${edition}`,
+      `/api/reader?sura=${location.sura}&aya=${location.aya}&edition=${edition}&translation=${encodeURIComponent(translationId)}`,
       controller.signal,
     )
       .then((data) => {
-        const readerData = { ...data, edition };
-        activateReaderPage(readerData, edition);
+        const readerData = { ...data, edition, translationId };
+        activateReaderPage(readerData, edition, translationId);
         setReader(readerData);
         setLoading(false);
       })
@@ -1977,10 +2048,21 @@ function App() {
         }
       });
     return () => controller.abort();
-  }, [location.sura, location.aya, edition, reader, activateReaderPage]);
+  }, [
+    location.sura,
+    location.aya,
+    edition,
+    translationId,
+    reader,
+    activateReaderPage,
+  ]);
 
   useEffect(() => {
-    if (!reader || reader.edition !== edition) {
+    if (
+      !reader ||
+      reader.edition !== edition ||
+      reader.translationId !== translationId
+    ) {
       return;
     }
 
@@ -1988,13 +2070,13 @@ function App() {
       if (pageNumber < 1 || pageNumber > 604) {
         continue;
       }
-      loadPageData(pageNumber, edition).catch((requestError) => {
+      loadPageData(pageNumber, edition, translationId).catch((requestError) => {
         setError(
           `Could not preload page ${pageNumber}: ${requestError.message}`,
         );
       });
     }
-  }, [reader, edition, loadPageData]);
+  }, [reader, edition, translationId, loadPageData]);
 
   useEffect(() => {
     if (
@@ -2036,12 +2118,12 @@ function App() {
     const requestId = ++pageNavigationRequestRef.current;
     setError("");
     try {
-      const pageData = await loadPageData(pageNumber, edition);
+      const pageData = await loadPageData(pageNumber, edition, translationId);
       if (requestId !== pageNavigationRequestRef.current) {
         return;
       }
       pageNavigationTargetRef.current = pageData.page.number;
-      activateReaderPage(pageData, edition);
+      activateReaderPage(pageData, edition, translationId);
       setReader(pageData);
       setLoading(false);
       navigate(pageData.page.start.sura, pageData.page.start.aya);
@@ -2282,8 +2364,45 @@ function App() {
               checked={showTranslation}
               onChange={(event) => setShowTranslation(event.target.checked)}
             />
-            <span>Fooladvand Persian translation</span>
+            <span>
+              Show {selectedTranslation?.name || "translation"} (
+              {selectedTranslation?.languageName || "—"})
+            </span>
           </label>
+          <label className="field-label" htmlFor="translation-select">
+            Translation
+          </label>
+          <select
+            id="translation-select"
+            value={translationId}
+            onChange={(event) => {
+              setTranslationId(event.target.value);
+              setIsPlaying(false);
+              setAudioTrack("recitation");
+              setPlayTranslation(false);
+            }}
+          >
+            {popularTranslations.length > 0 && (
+              <optgroup label="Popular">
+                {popularTranslations.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} {item.hasAudio ? "♫" : ""} —{" "}
+                    {item.languageName}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {otherTranslations.length > 0 && (
+              <optgroup label="Other available translations">
+                {otherTranslations.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} {item.hasAudio ? "♫" : ""} —{" "}
+                    {item.languageName}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </select>
 
           <div className="font-size-control">
             <span className="field-label">Text size</span>
@@ -2330,6 +2449,7 @@ function App() {
             <input
               type="checkbox"
               checked={playTranslation}
+              disabled={!selectedTranslation?.hasAudio}
               onChange={(event) => {
                 const enabled = event.target.checked;
                 setPlayTranslation(enabled);
@@ -2338,7 +2458,10 @@ function App() {
                 }
               }}
             />
-            <span>Play Persian translation audio after each aya</span>
+            <span>
+              Play {selectedTranslation?.languageName || "translation"} audio
+              after each aya
+            </span>
           </label>
           <div className="audio-player">
             <div className="audio-copy">
@@ -2354,7 +2477,9 @@ function App() {
                 <small>
                   {location.sura}:{location.aya} ·{" "}
                   {audioTrack === "translation"
-                    ? "Fooladvand Persian"
+                    ? `${selectedTranslation?.name || "Translation"} ${
+                        selectedTranslation?.languageName || ""
+                      }`
                     : reciters.find((item) => item.id === reciter)?.name ||
                       "Local recitation"}
                 </small>
@@ -2500,6 +2625,7 @@ function App() {
                     <QuranLines
                       verses={reader.verses}
                       suras={suras}
+                      translation={selectedTranslation}
                       showTranslation={showTranslation}
                       showSigns={showSigns}
                       juzStarts={juzStarts}

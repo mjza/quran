@@ -3,9 +3,58 @@ import test from "node:test";
 import {
   getJuzNumber,
   JUZ_STARTS,
+  RECITERS,
   RUB_EL_HIZB_STARTS,
   SURA_METADATA,
+  TRANSLATIONS,
 } from "./data.js";
+
+test("provides localized names for every reciter folder", () => {
+  assert.equal(Object.keys(RECITERS).length, 26);
+  for (const names of Object.values(RECITERS)) {
+    assert.ok(names.en);
+    assert.ok(names.fa);
+  }
+});
+
+test("provides complete locale and display metadata for translations", () => {
+  const fooladvand = TRANSLATIONS.find(
+    (translation) => translation.id === "fa.fooladvand",
+  );
+  assert.deepEqual(
+    {
+      name: fooladvand.name,
+      languageCode: fooladvand.languageCode,
+      languageName: fooladvand.languageName,
+      direction: fooladvand.direction,
+      noJustify: fooladvand.noJustify,
+      popular: fooladvand.popular,
+      hasAudio: fooladvand.hasAudio,
+    },
+    {
+      name: "فولادوند",
+      languageCode: "fa",
+      languageName: "Persian",
+      direction: "rtl",
+      noJustify: false,
+      popular: true,
+      hasAudio: true,
+    },
+  );
+  assert.ok(fooladvand.fontList.length > 0);
+  assert.equal(
+    TRANSLATIONS.find((translation) => translation.id === "ml.abdulhameed")
+      .noJustify,
+    true,
+  );
+  assert.ok(
+    TRANSLATIONS.every(
+      (translation) =>
+        translation.languageName &&
+        /^[a-z]{2,3}_[a-z0-9_]+$/.test(translation.tableName),
+    ),
+  );
+});
 
 test("preserves all Sura metadata and the canonical verse totals", () => {
   assert.equal(SURA_METADATA.length, 114);

@@ -159,5 +159,19 @@ vite.config.ts.timestamp-*
 
 # Ignore data files except for the quran.sqlite file
 data/*
+# Keep recitation folder placeholders without tracking audio assets.
+!data/audio/
+data/audio/*
+!data/audio/recitations/
+data/audio/recitations/*
+!data/audio/recitations/*/
+data/audio/recitations/*/*
+!data/audio/recitations/*/.gitkeep
+# Keep translation-audio folder placeholders without tracking audio assets.
+!data/audio/translations/
+data/audio/translations/*
+!data/audio/translations/*/
+data/audio/translations/*/*
+!data/audio/translations/*/.gitkeep
 # Not ignored files
 !.gitignore

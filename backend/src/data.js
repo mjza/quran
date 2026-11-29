@@ -1,3 +1,294 @@
+export const RECITERS = {
+  abdulbasit: { en: "AbdulBasit", fa: "عبدالباسط" },
+  "abdulbasit-mjwd": {
+    en: "AbdulBasit (Mujawwad)",
+    fa: "عبدالباسط (مجود/صوت)",
+  },
+  basfar: { en: "Basfar", fa: "بَسفار" },
+  basfar2: { en: "Basfar II", fa: "بَسفار ۲" },
+  ajamy: { en: "Al-Ajamy", fa: "العَجَمی" },
+  ghamadi: { en: "Al-Ghamadi", fa: "الغامدی" },
+  hudhaify: { en: "Al-Hudhaify", fa: "الحُذیفی" },
+  husary: { en: "Al-Husary", fa: "الحُصاری" },
+  "husary-mjwd": { en: "Al-Husary (Mujawwad)", fa: "الحُصاری (مجود/صوت)" },
+  minshawi: { en: "Al-Minshawi", fa: "المنشاوی" },
+  "minshawi-mjwd": { en: "Al-Minshawi (Mujawwad)", fa: "المنشاوی (مجود/صوت)" },
+  shateri: { en: "Ash-Shateri", fa: "الشاطِری" },
+  shuraim: { en: "Ash-Shuraim", fa: "الشُرَیم" },
+  sudais: { en: "As-Sudais", fa: "السُدَیس" },
+  tablawi: { en: "At-Tablawi", fa: "الطَبلاوی" },
+  hani: { en: "Ar-Rafai", fa: "الرَفاعی" },
+  akhdar: { en: "Al-Akhdar", fa: "الأخضَر" },
+  muaiqly: { en: "Al-Muaiqly", fa: "المُعَیقِلی" },
+  afasy: { en: "Al-Afasy", fa: "العَفاسی" },
+  ayyub: { en: "Muhammad Ayyub", fa: "محمد ایوب" },
+  jibreel: { en: "Muhammad Jibreel", fa: "محمد جبریل" },
+  parhizgar: { en: "Parhizgar", fa: "پرهیزگار" },
+  bukhatir: { en: "Bukhatir", fa: "بُخاطر" },
+  qasim: { en: "Al-Qasim", fa: "القاسم" },
+  juhany: { en: "Al-Juhany", fa: "الجُهني" },
+  matrood: { en: "Al-Matrood", fa: "المَطرود" },
+};
+
+export const TRANSLATION_NAMES = Object.fromEntries(
+  `
+am.sadiq|ሳዲቅ & ሳኒ ሐቢብ
+ar.jalalayn|تفسير الجلالين
+ar.muyassar|تفسير المیسر
+sq.nahi|Efendi Nahi
+sq.mehdiu|Feti Mehdiu
+sq.ahmeti|Sherif Ahmeti
+ber.mensur|At Mensur
+az.mammadaliyev|Məmmədəliyev & Bünyadov
+az.musayev|Musayev
+bn.hoque|জহুরুল হক
+bn.bengali|মুহিউদ্দীন খান
+bs.korkut|Korkut
+bs.mlivo|Mlivo
+bg.theophanov|Теофанов
+zh.jian|Ma Jian
+zh.majian|Ma Jian - Traditional
+cs.hrbek|Hrbek
+cs.nykl|Nykl
+dv.divehi|ދިވެހި
+nl.keyzer|Keyzer
+nl.leemhuis|Leemhuis
+nl.siregar|Siregar
+en.ahmedali|Ahmed Ali
+en.ahmedraza|Ahmed Raza Khan
+en.arberry|Arberry
+en.asad|Asad
+en.daryabadi|Daryabadi
+en.hilali|Hilali & Khan
+en.itani|Itani
+en.maududi|Maududi
+en.mubarakpuri|Mubarakpuri
+en.pickthall|Pickthall
+en.qarai|Qarai
+en.qaribullah|Qaribullah & Darwish
+en.sahih|Sahih International
+en.sarwar|Sarwar
+en.shakir|Shakir
+en.wahiduddin|Wahiduddin Khan
+en.yusufali|Yusuf Ali
+en.transliteration|Transliteration
+fr.hamidullah|Hamidullah
+de.aburida|Abu Rida
+de.bubenheim|Bubenheim & Elyas
+de.khoury|Khoury
+de.zaidan|Zaidan
+ha.gumi|Gumi
+hi.farooq|फ़ारूक़ ख़ान & अहमद
+hi.hindi|फ़ारूक़ ख़ान & नदवी
+id.indonesian|Bahasa Indonesia
+id.jalalayn|Tafsir Jalalayn
+id.muntakhab|Quraish Shihab
+it.piccardo|Piccardo
+ja.japanese|Japanese
+ku.asan|ته‌فسیری ئاسان
+ko.korean|Korean
+ms.basmeih|Basmeih
+ml.abdulhameed|അബ്ദുല്‍ ഹമീദ് & പറപ്പൂര്‍
+ml.karakunnu|കാരകുന്ന് & എളയാവൂര്
+no.berg|Einar Berg
+ps.abdulwali|عبدالولي
+fa.ansarian|انصاریان
+fa.ayati|آیتی
+fa.bahrampour|بهرام پور
+fa.gharaati|قرائتی
+fa.ghomshei|الهی قمشه‌ای
+fa.khorramdel|خرمدل
+fa.khorramshahi|خرمشاهی
+fa.sadeqi|صادقی تهرانی
+fa.safavi|صفوی
+fa.fooladvand|فولادوند
+fa.mojtabavi|مجتبوی
+fa.moezzi|معزی
+fa.makarem|مکارم شیرازی
+pl.bielawskiego|Bielawskiego
+pt.elhayek|El-Hayek
+ro.grigore|Grigore
+ru.abuadel|Абу Адель
+ru.muntahab|Аль-Мунтахаб
+ru.kalam|Калям Шариф
+ru.krachkovsky|Крачковский
+ru.kuliev|Кулиев
+ru.osmanov|Османов
+ru.porokhova|Порохова
+ru.sablukov|Саблуков
+sd.amroti|امروٽي
+so.abduh|Abduh
+es.asad|Asad
+es.bornez|Bornez
+es.cortes|Cortes
+es.garcia|Garcia
+sw.barwani|Al-Barwani
+sv.bernstrom|Bernström
+tg.ayati|Оятӣ
+ta.tamil|தமிழ்
+tt.nugman|Yakub Ibn Nugman
+th.thai|ภาษาไทย
+tr.golpinarli|Abdulbakî Gölpınarlı
+tr.bulac|Alİ Bulaç
+tr.transliteration|Çeviriyazı
+tr.diyanet|Diyanet İşleri
+tr.vakfi|Diyanet Vakfı
+tr.yuksel|Edip Yüksel
+tr.yazir|Elmalılı Hamdi Yazır
+tr.ozturk|Öztürk
+tr.yildirim|Suat Yıldırım
+tr.ates|Süleyman Ateş
+ur.maududi|ابوالاعلی مودودی
+ur.kanzuliman|احمد رضا خان
+ur.ahmedali|احمد علی
+ur.jalandhry|جالندہری
+ur.qadri|طاہر القادری
+ur.jawadi|علامہ جوادی
+ur.junagarhi|محمد جوناگڑھی
+ur.najafi|محمد حسین نجفی
+ug.saleh|محمد صالح
+uz.sodik|Мухаммад Содик
+`
+    .trim()
+    .split(/\r?\n/)
+    .map((row) => {
+      const [id, ...name] = row.split("|");
+      return [id, name.join("|")];
+    }),
+);
+
+export const TRANSLATION_LANGUAGES = {
+  ber: "Amazigh",
+  sq: "Albanian",
+  am: "Amharic",
+  ar: "Arabic",
+  az: "Azerbaijani",
+  bn: "Bengali",
+  bs: "Bosnian",
+  bg: "Bulgarian",
+  cs: "Czech",
+  dv: "Divehi",
+  nl: "Dutch",
+  en: "English",
+  fr: "French",
+  de: "German",
+  ha: "Hausa",
+  hi: "Hindi",
+  id: "Indonesian",
+  it: "Italian",
+  ja: "Japanese",
+  ko: "Korean",
+  ku: "Kurdish",
+  ms: "Malay",
+  ml: "Malayalam",
+  no: "Norwegian",
+  ps: "Pashto",
+  fa: "Persian",
+  pl: "Polish",
+  pt: "Portuguese",
+  ro: "Romanian",
+  ru: "Russian",
+  sd: "Sindhi",
+  so: "Somali",
+  es: "Spanish",
+  sw: "Swahili",
+  sv: "Swedish",
+  tg: "Tajik",
+  ta: "Tamil",
+  tt: "Tatar",
+  th: "Thai",
+  tr: "Turkish",
+  ur: "Urdu",
+  ug: "Uyghur",
+  uz: "Uzbek",
+  zh: "Chinese",
+};
+
+const TRANSLATION_AUDIO_IDS = new Set([
+  "az.musayev",
+  "bs.korkut",
+  "en.itani",
+  "en.sahih",
+  "fa.fooladvand",
+  "fa.makarem",
+  "ur.jalandhry",
+]);
+const TRANSLATIONS_WITH_BASMALA = new Set([
+  "ajamy",
+  "parhizgar",
+  "fa.fooladvand",
+  "fa.makarem",
+]);
+const POPULAR_TRANSLATION_IDS = new Set([
+  "en.sahih",
+  "ar.muyassar",
+  "az.musayev",
+  "bn.bengali",
+  "bs.korkut",
+  "cs.hrbek",
+  "de.bubenheim",
+  "es.bornez",
+  "fa.fooladvand",
+  "hi.farooq",
+  "id.indonesian",
+  "ml.abdulhameed",
+  "nl.leemhuis",
+  "ru.osmanov",
+  "sq.ahmeti",
+  "tr.diyanet",
+  "ur.maududi",
+  "zh.jian",
+]);
+const RTL_TRANSLATION_LANGUAGES = new Set([
+  "ar",
+  "fa",
+  "ur",
+  "ps",
+  "ug",
+  "sd",
+  "ku",
+  "dv",
+]);
+const NO_JUSTIFY_TRANSLATION_LANGUAGES = new Set(["ml", "ta", "th"]);
+const DEFAULT_TRANSLATION_FONTS = ["SF Pro Text", "Tahoma", "Arial"];
+const TRANSLATION_FONTS_BY_LANGUAGE = {
+  ug: [
+    "Microsoft Uighur",
+    "UKIJ Nasq",
+    "Scheherazade",
+    "Lateef",
+    "UKIJ Tuz",
+    "UKIJ Basma",
+    "Arial",
+  ],
+  ur: ["Microsoft Uighur", "Scheherazade", "Lateef", "Tahoma"],
+  ps: ["Microsoft Uighur", "Scheherazade", "Lateef", "Tahoma"],
+  ber: ["Amazigh Arial", "Amazigh Times New Roman"],
+  dv: ["A_Ilham", "A_Randhoo", "A_Faruma", "A_Waheed", "Mv Faseyha"],
+  ku: ["Unikurd Web", "Tahoma", "Arial"],
+};
+
+export const TRANSLATIONS = Object.entries(TRANSLATION_NAMES).map(
+  ([id, name]) => {
+    const languageCode = id.split(".")[0];
+    const languageFonts =
+      TRANSLATION_FONTS_BY_LANGUAGE[languageCode] || DEFAULT_TRANSLATION_FONTS;
+    return {
+      id,
+      name,
+      languageCode,
+      languageName: TRANSLATION_LANGUAGES[languageCode],
+      direction: RTL_TRANSLATION_LANGUAGES.has(languageCode) ? "rtl" : "ltr",
+      noJustify: NO_JUSTIFY_TRANSLATION_LANGUAGES.has(languageCode),
+      fontList: [...new Set([...languageFonts, ...DEFAULT_TRANSLATION_FONTS])],
+      popular: POPULAR_TRANSLATION_IDS.has(id),
+      hasAudio: TRANSLATION_AUDIO_IDS.has(id),
+      includesBasmala: TRANSLATIONS_WITH_BASMALA.has(id),
+      tableName: id.replace(".", "_"),
+    };
+  },
+);
+
 export const PAGE_STARTS = `
 1:1,2:1,2:6,2:17,2:25,2:30,2:38,2:49,2:58,2:62,2:70,2:77,2:84,2:89,2:94,2:102,2:106,2:113,2:120,2:127,2:135,2:142,2:146,2:154,2:164,2:170,2:177,2:182,2:187,2:191,2:197,2:203,2:211,2:216,2:220,2:225,2:231,2:234,2:238,2:246,2:249,2:253,2:257,2:260,2:265,2:270,2:275,2:282,2:283,
 3:1,3:10,3:16,3:23,3:30,3:38,3:46,3:53,3:62,3:71,3:78,3:84,3:92,3:101,3:109,3:116,3:122,3:133,3:141,3:149,3:154,3:158,3:166,3:174,3:181,3:187,3:195,
@@ -270,7 +561,9 @@ export const RUB_EL_HIZB_STARTS = `
     return { sura, aya };
   });
 
-export const JUZ_STARTS = RUB_EL_HIZB_STARTS.filter((_, index) => index % 8 === 0);
+export const JUZ_STARTS = RUB_EL_HIZB_STARTS.filter(
+  (_, index) => index % 8 === 0,
+);
 
 export function getJuzNumber(sura, aya) {
   let juz = 0;
