@@ -187,6 +187,16 @@ function normalizeArabic(text) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").replace(/ٱ/g, "ا");
 }
 
+function normalizeSearchText(text) {
+  return normalizeArabic(text).toLowerCase();
+}
+
+db.function(
+  "normalize_search_text",
+  { deterministic: true },
+  normalizeSearchText,
+);
+
 function hasBasmalaAya(sura) {
   return sura !== 1 && sura !== 9;
 }
@@ -252,6 +262,49 @@ app.get("/api/translations", (_request, response) => {
       available: translationTables.has(tableName),
     })),
   );
+});
+
+app.get("/api/search", (request, response) => {
+  const query =
+    typeof request.query.q === "string" ? request.query.q.trim() : "";
+  const edition = selectedEdition(
+    request.query.edition || "quran_text_uthmani",
+  );
+  const translation = selectedTranslation(request.query.translation);
+  const normalizedQuery = normalizeSearchText(query);
+
+  if (
+    !normalizedQuery ||
+    normalizedQuery.length > 120 ||
+    !edition ||
+    !translation
+  ) {
+    response.status(400).json({
+      error: "Provide a search term of at most 120 characters and valid editions.",
+    });
+    return;
+  }
+
+  const results = db
+    .prepare(
+      `
+    SELECT base.sura, base.aya, page.page,
+      edition.text AS text, translation.text AS translation
+    FROM quran_text_uthmani AS base
+    JOIN ${edition} AS edition ON edition."index" = base."index"
+    LEFT JOIN ${translation.tableName} AS translation
+      ON translation.sura = base.sura AND translation.aya = base.aya
+    JOIN quran_pages AS page
+      ON base."index" BETWEEN page.start_index AND page.end_index
+    WHERE instr(normalize_search_text(edition.text), ?) > 0
+      OR instr(normalize_search_text(COALESCE(translation.text, '')), ?) > 0
+    ORDER BY base."index"
+    LIMIT 50
+  `,
+    )
+    .all(normalizedQuery, normalizedQuery);
+
+  response.json({ results });
 });
 
 app.get("/api/pages/:page", (request, response) => {

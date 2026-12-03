@@ -1786,9 +1786,24 @@ function SearchableSuraSelect({ suras, selectedSura, onChange }) {
   );
 }
 
-function QuranPageMarginMarkers({ markers, pageNumber, variant = "hezb" }) {
+function QuranPageMarginMarkers({
+  markers,
+  pageNumber,
+  variant = "hezb",
+  mobileMarkers,
+}) {
   const railRef = useRef(null);
   const [positions, setPositions] = useState([]);
+  const allMarkers = useMemo(
+    () => [
+      ...markers.map((marker) => ({ ...marker, mobileOnly: false })),
+      ...(mobileMarkers || []).map((marker) => ({
+        ...marker,
+        mobileOnly: true,
+      })),
+    ],
+    [markers, mobileMarkers],
+  );
 
   useLayoutEffect(() => {
     let active = true;
@@ -1805,7 +1820,7 @@ function QuranPageMarginMarkers({ markers, pageNumber, variant = "hezb" }) {
       }
 
       const pageContentTop = pageContent.getBoundingClientRect().top;
-      const nextPositions = markers.flatMap((marker) => {
+      const nextPositions = allMarkers.flatMap((marker) => {
         const verse = frame.querySelector(
           `#verse-${marker.sura}-${marker.aya}`,
         );
@@ -1834,13 +1849,13 @@ function QuranPageMarginMarkers({ markers, pageNumber, variant = "hezb" }) {
       observer.disconnect();
       window.removeEventListener("resize", updatePositions);
     };
-  }, [markers, pageNumber]);
+  }, [allMarkers, pageNumber]);
 
   return (
     <div
       className="quran-page-margin-rail"
       ref={railRef}
-      aria-hidden={!markers.length}
+      aria-hidden={!allMarkers.length}
     >
       {positions.map(({ marker, top }) => {
         const markerVariant = marker.variant || variant;
@@ -1850,7 +1865,7 @@ function QuranPageMarginMarkers({ markers, pageNumber, variant = "hezb" }) {
               markerVariant === "hezb"
                 ? ""
                 : ` quran-page-margin-marker-${markerVariant}`
-            }`}
+            }${marker.mobileOnly ? " quran-page-margin-marker-mobile-only" : ""}`}
             key={marker.key}
             style={{ top: `${top}px` }}
             role="img"
@@ -1997,6 +2012,15 @@ function App() {
   const [reciter, setReciter] = useState("");
   const [translationId, setTranslationId] = useState("fa.fooladvand");
   const [translationDisplay, setTranslationDisplay] = useState("none");
+  const [mobilePanel, setMobilePanel] = useState(null);
+  const [mobileNavigationMode, setMobileNavigationMode] = useState("sura");
+  const [mobileReaderView, setMobileReaderView] = useState("quran");
+  const [mobilePageError, setMobilePageError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchHasSubmitted, setSearchHasSubmitted] = useState(false);
+  const [searchError, setSearchError] = useState("");
   const showTranslation = translationDisplay === "inline";
   const showTranslationOnHover = translationDisplay === "hover";
   const showTranslationAtEnd = translationDisplay === "end";
@@ -2018,6 +2042,7 @@ function App() {
   const [basmalaPlayed, setBasmalaPlayed] = useState(false);
   const audioRef = useRef(null);
   const audioVolumeRef = useRef(null);
+  const searchRequestRef = useRef(null);
   const previousAudioVolumeRef = useRef(1);
   const pageCacheRef = useRef(new Map());
   const pageRequestsRef = useRef(new Map());
@@ -2601,6 +2626,80 @@ function App() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     navigate(Number(data.get("sura")), Number(data.get("aya")));
+    setMobilePanel(null);
+  };
+
+  const openMobileNavigation = (mode) => {
+    setMobileNavigationMode(mode);
+    setMobilePageError("");
+    setMobilePanel("navigation");
+  };
+
+  const selectMobilePanel = (panel) => {
+    setMobilePanel(panel);
+  };
+
+  const activeMobilePage =
+    mobilePanel === "search" || mobilePanel === "settings"
+      ? mobilePanel
+      : mobileReaderView;
+
+  const submitMobilePage = (event) => {
+    event.preventDefault();
+    const normalizedPage = normalizeArabicDigits(pageInput);
+    const pageNumber = Number(normalizedPage);
+    if (
+      !normalizedPage ||
+      !Number.isInteger(pageNumber) ||
+      pageNumber < 1 ||
+      pageNumber > 604
+    ) {
+      setMobilePageError("Enter a page number from 1 to 604.");
+      return;
+    }
+
+    setMobilePageError("");
+    setPageInput(String(pageNumber));
+    goToPage(pageNumber);
+    setMobilePanel(null);
+  };
+
+  const searchQuran = async (event) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    if (!query) {
+      setSearchResults([]);
+      setSearchError("Enter a word or phrase to search.");
+      return;
+    }
+
+    searchRequestRef.current?.abort();
+    const controller = new AbortController();
+    searchRequestRef.current = controller;
+    setIsSearching(true);
+    setSearchHasSubmitted(true);
+    setSearchError("");
+    try {
+      const { results } = await requestJson(
+        `/api/search?q=${encodeURIComponent(query)}&edition=${edition}&translation=${encodeURIComponent(translationId)}`,
+        controller.signal,
+      );
+      if (searchRequestRef.current === controller) {
+        setSearchResults(results);
+      }
+    } catch (requestError) {
+      if (
+        requestError.name !== "AbortError" &&
+        searchRequestRef.current === controller
+      ) {
+        setSearchError(requestError.message);
+      }
+    } finally {
+      if (searchRequestRef.current === controller) {
+        searchRequestRef.current = null;
+        setIsSearching(false);
+      }
+    }
   };
 
   const navigateOnKeyDown = (event, sura, aya) => {
@@ -2636,450 +2735,680 @@ function App() {
         </div>
       </header>
 
-      <main className="workspace">
-        <aside className="control-panel">
-          <div className="panel-heading">
-            <span className="eyebrow">READING POSITION</span>
-            <span className="position-badge">
-              {location.sura}:{location.aya}
-            </span>
-          </div>
-
-          <div className="location-form">
-            <label className="field-label" htmlFor="juz-select">
-              Juz
-            </label>
-            <select id="juz-select" value={currentJuz} onChange={changeJuz}>
-              {juzStarts.map((juz) => (
-                <option key={juz.number} value={juz.number}>
-                  Juz {juz.number}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="location-form">
-            <label className="field-label" htmlFor="hezb-select">
-              Hezb
-            </label>
-            <select
-              id="hezb-select"
-              value={currentHezbPortion}
-              onChange={changeHezbPortion}
-            >
-              {hezbStarts.map((portion) => (
-                <option key={portion.number} value={portion.number}>
-                  {HEZB_PORTION_LABELS[portion.quarter].replaceAll(
-                    "{{hezb}}",
-                    portion.hizb,
-                  )}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="location-form">
-            <label className="field-label" htmlFor="sura-select">
-              Sura
-            </label>
-            <SearchableSuraSelect
-              suras={suras}
-              selectedSura={currentSura}
-              onChange={(sura) => navigate(sura, 1)}
-            />
-          </div>
-
-          <form
-            className="location-form"
-            key={`${location.sura}:${location.aya}`}
-            onSubmit={submitLocation}
+      <header className="mobile-reader-header">
+        <button
+          className="mobile-reader-sura"
+          type="button"
+          onClick={() => openMobileNavigation("sura")}
+        >
+          <span>Sura</span>
+          <strong dir="rtl">
+            {currentSura?.arabicName || arabicNumber(location.sura)}
+          </strong>
+        </button>
+        <div className="mobile-page-navigation" dir="ltr">
+          <button
+            type="button"
+            onClick={() => changePage(1)}
+            disabled={
+              isPageNavigationLoading || reader?.page.number === 604
+            }
+            aria-label="Next page"
           >
-            <label className="field-label" htmlFor="sura-input">
-              Go to aya
-            </label>
-            <div className="location-fields">
-              <input
-                id="sura-input"
-                name="sura"
-                type="number"
-                min="1"
-                max="114"
-                defaultValue={location.sura}
-                aria-label="Sura number"
-              />
-              <span>:</span>
-              <input
-                name="aya"
-                type="number"
-                min="1"
-                max={currentSura?.ayaCount}
-                defaultValue={location.aya}
-                aria-label="Aya number"
-              />
-              <button className="go-button" type="submit">
-                Go
-              </button>
-            </div>
-          </form>
-
-          <div className="control-divider" />
-          <span className="eyebrow">TEXT & DISPLAY</span>
-          <label className="field-label" htmlFor="edition-select">
-            Arabic text
-          </label>
-          <select
-            id="edition-select"
-            value={edition}
-            onChange={(event) => setEdition(event.target.value)}
+            ◄
+          </button>
+          <button
+            className="mobile-page-number"
+            type="button"
+            onClick={() => openMobileNavigation("page")}
+            aria-label="Choose sura, aya, page, or juz"
           >
-            {EDITIONS.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <label className="check-row">
-            <input
-              type="checkbox"
-              checked={showSigns}
-              onChange={(event) => setShowSigns(event.target.checked)}
-            />
-            <span>Show recitation signs</span>
-          </label>
-
-          <label className="field-label" htmlFor="translation-select">
-            Translation
-          </label>
-          <select
-            id="translation-select"
-            value={translationId}
-            onChange={(event) => {
-              setTranslationId(event.target.value);
-              setIsPlaying(false);
-              setAudioTrack("recitation");
-              setPlayTranslation(false);
-            }}
+            {arabicNumber(reader?.page.number || 1)}
+          </button>
+          <button
+            type="button"
+            onClick={() => changePage(-1)}
+            disabled={isPageNavigationLoading || reader?.page.number === 1}
+            aria-label="Previous page"
           >
-            {availableTranslations.map((item) => (
-              <option
-                key={item.id}
-                value={item.id}
-                className={item.popular ? "popular-translation" : undefined}
-              >
-                {item.languageName}: {item.name} {item.hasAudio ? "♫" : ""}
-              </option>
-            ))}
-          </select>
-          <fieldset className="translation-display-group">
-            <legend className="field-label">Translation display</legend>
-            <label className="check-row translation-display-option">
-              <input
-                type="radio"
-                name="translation-display"
-                value="none"
-                checked={translationDisplay === "none"}
-                onChange={() => setTranslationDisplay("none")}
-              />
-              <span>Hide translation</span>
-            </label>
-            <label className="check-row translation-display-option">
-              <input
-                type="radio"
-                name="translation-display"
-                value="fixed"
-                checked={showFixedTranslation}
-                onChange={() => setTranslationDisplay("fixed")}
-              />
-              <span>Fixed translation box</span>
-            </label>
-            <label className="check-row translation-display-option">
-              <input
-                type="radio"
-                name="translation-display"
-                value="inline"
-                checked={showTranslation}
-                onChange={() => setTranslationDisplay("inline")}
-              />
-              <span>
-                Show inline translation: (
-                {selectedTranslation?.languageName || "—"})
+            ►
+          </button>
+        </div>
+        <button
+          className="mobile-reader-juz"
+          type="button"
+          onClick={() => openMobileNavigation("juz")}
+        >
+          <span>Juz</span>
+          <strong>{arabicNumber(currentJuz || 1)}</strong>
+        </button>
+      </header>
+
+      <main
+        className={`workspace${
+          mobilePanel ? ` mobile-view-${mobilePanel}` : ""
+        }`}
+      >
+        <aside
+          id="mobile-control-panel"
+          className={`control-panel${
+            mobilePanel ? ` mobile-panel-open mobile-panel-${mobilePanel}` : ""
+          }`}
+          aria-label="Reader controls"
+        >
+          <div className="control-navigation">
+            <div className="panel-heading">
+              <span className="eyebrow">READING POSITION</span>
+              <span className="position-badge">
+                {location.sura}:{location.aya}
               </span>
-            </label>
-            <label className="check-row translation-display-option">
-              <input
-                type="radio"
-                name="translation-display"
-                value="hover"
-                checked={showTranslationOnHover}
-                onChange={() => setTranslationDisplay("hover")}
-              />
-              <span>Show translation on verse hover</span>
-            </label>
-            <label className="check-row translation-display-option">
-              <input
-                type="radio"
-                name="translation-display"
-                value="end"
-                checked={showTranslationAtEnd}
-                onChange={() => setTranslationDisplay("end")}
-              />
-              <span>Show translation at end of page</span>
-            </label>
-          </fieldset>
-
-          <div className="font-size-control">
-            <span className="field-label">Text size</span>
-            <div>
-              <button
-                type="button"
-                aria-label="Decrease text size"
-                onClick={() =>
-                  setFontScale((size) => Math.max(0.8, size - 0.1))
-                }
-              >
-                −
-              </button>
-              <span>{Math.round(fontScale * 100)}%</span>
-              <button
-                type="button"
-                aria-label="Increase text size"
-                onClick={() =>
-                  setFontScale((size) => Math.min(1.5, size + 0.1))
-                }
-              >
-                +
-              </button>
             </div>
-          </div>
 
-          <div className="control-divider" />
-          <span className="eyebrow">RECITATION</span>
-          <label className="field-label" htmlFor="reciter-select">
-            Reciter
-          </label>
-          <select
-            id="reciter-select"
-            value={reciter}
-            onChange={(event) => setReciter(event.target.value)}
-          >
-            {reciters.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <label className="check-row translation-audio-toggle">
-            <input
-              type="checkbox"
-              checked={playTranslation}
-              disabled={!selectedTranslation?.hasAudio}
-              onChange={(event) => {
-                const enabled = event.target.checked;
-                setPlayTranslation(enabled);
-                if (!enabled && audioTrack === "translation") {
-                  setAudioTrack("recitation");
-                }
-              }}
-            />
-            <span>
-              Play {selectedTranslation?.languageName || "translation"} audio
-              after each aya
-            </span>
-          </label>
-          <div className="audio-player">
-            <button
-              className="audio-control-button"
-              type="button"
-              aria-label={isPlaying ? "Pause audio" : "Play audio"}
-              title={isPlaying ? "Pause" : "Play"}
-              onClick={toggleAudioPlayback}
+            <div
+              className="mobile-navigation-tabs"
+              aria-label="Navigation type"
             >
-              {isPlaying ? (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 4v16l13-8z" fill="currentColor" />
-                </svg>
-              )}
-            </button>
-            <input
-              className="audio-progress"
-              type="range"
-              min="0"
-              max={audioDuration || 0}
-              step="0.1"
-              value={Math.min(audioProgress, audioDuration)}
-              aria-label="Audio progress"
-              disabled={!audioDuration}
-              style={{
-                "--audio-progress": `${
-                  audioDuration ? (audioProgress / audioDuration) * 100 : 0
-                }%`,
-              }}
-              onChange={(event) => {
-                const player = audioRef.current;
-                if (player) {
-                  player.currentTime = Number(event.target.value);
-                  setAudioProgress(player.currentTime);
-                }
-              }}
-            />
-            <details className="audio-volume" ref={audioVolumeRef}>
-              <summary
-                className="audio-control-button audio-mute-button"
-                aria-label={`Volume controls, ${
-                  isAudioMuted
-                    ? "muted"
-                    : `${Math.round(audioVolume * 100)} percent`
-                }`}
-                title="Volume"
+              {[
+                ["sura", "Sura"],
+                ["aya", "Aya"],
+                ["page", "Page"],
+                ["juz", "Juz"],
+              ].map(([mode, label]) => (
+                <button
+                  type="button"
+                  key={mode}
+                  aria-pressed={mobileNavigationMode === mode}
+                  onClick={() => {
+                    setMobileNavigationMode(mode);
+                    setMobilePageError("");
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="mobile-navigation-controls"
+              data-navigation-mode={mobileNavigationMode}
+            >
+              <div className="location-form" data-navigation-mode="juz">
+                <label className="field-label" htmlFor="juz-select">
+                  Juz
+                </label>
+                <select
+                  id="juz-select"
+                  value={currentJuz}
+                  onChange={(event) => {
+                    changeJuz(event);
+                    setMobilePanel(null);
+                  }}
+                >
+                  {juzStarts.map((juz) => (
+                    <option key={juz.number} value={juz.number}>
+                      Juz {juz.number}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="location-form" data-navigation-mode="juz">
+                <label className="field-label" htmlFor="hezb-select">
+                  Hezb
+                </label>
+                <select
+                  id="hezb-select"
+                  value={currentHezbPortion}
+                  onChange={(event) => {
+                    changeHezbPortion(event);
+                    setMobilePanel(null);
+                  }}
+                >
+                  {hezbStarts.map((portion) => (
+                    <option key={portion.number} value={portion.number}>
+                      {HEZB_PORTION_LABELS[portion.quarter].replaceAll(
+                        "{{hezb}}",
+                        portion.hizb,
+                      )}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="location-form" data-navigation-mode="sura">
+                <label className="field-label" htmlFor="sura-select">
+                  Sura
+                </label>
+                <SearchableSuraSelect
+                  suras={suras}
+                  selectedSura={currentSura}
+                  onChange={(sura) => {
+                    navigate(sura, 1);
+                    setMobilePanel(null);
+                  }}
+                />
+              </div>
+
+              <form
+                className="location-form"
+                data-navigation-mode="aya"
+                key={`${location.sura}:${location.aya}`}
+                onSubmit={submitLocation}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor" />
-                  {isAudioMuted ? (
-                    <path
-                      d="m16 9 5 6m0-6-5 6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                  ) : (
-                    <path
-                      d="M15 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                  )}
-                </svg>
-              </summary>
-              <div className="audio-volume-popover">
-                <div className="audio-slider-heading">
-                  <div className="audio-volume-label">
-                    <span>Volume</span>
-                    <output>{Math.round(audioVolume * 100)}%</output>
-                  </div>
-                  <button
-                    className="audio-slider-reset"
-                    type="button"
-                    aria-label="Reset volume to 100 percent"
-                    onClick={() => changeAudioVolume(1)}
-                  >
-                    Reset
+                <label className="field-label" htmlFor="sura-input">
+                  Go to aya
+                </label>
+                <div className="location-fields">
+                  <input
+                    id="sura-input"
+                    name="sura"
+                    type="number"
+                    min="1"
+                    max="114"
+                    defaultValue={location.sura}
+                    aria-label="Sura number"
+                  />
+                  <span>:</span>
+                  <input
+                    name="aya"
+                    type="number"
+                    min="1"
+                    max={currentSura?.ayaCount}
+                    defaultValue={location.aya}
+                    aria-label="Aya number"
+                  />
+                  <button className="go-button" type="submit">
+                    Go
                   </button>
                 </div>
-                <input
-                  className="audio-volume-slider"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={audioVolume}
-                  aria-label="Volume"
-                  onChange={(event) => changeAudioVolume(event.target.value)}
-                />
-              </div>
-            </details>
-            <AudioSpeedControl
-              className="audio-speed-control-inline"
-              playbackRate={playbackRate}
-              onPlaybackRateChange={setPlaybackRate}
-            />
-            <a
-              className="audio-control-button audio-download"
-              href={currentAudioUrl}
-              download={currentAudioFileName}
-              aria-label="Download audio"
-              title="Download audio"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                />
-              </svg>
-            </a>
-            <details className="audio-overflow">
-              <summary
-                className="audio-control-button"
-                aria-label="More audio options"
-                title="More audio options"
+              </form>
+
+              <form
+                className="location-form mobile-page-form"
+                data-navigation-mode="page"
+                onSubmit={submitMobilePage}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="5" r="1.7" fill="currentColor" />
-                  <circle cx="12" cy="12" r="1.7" fill="currentColor" />
-                  <circle cx="12" cy="19" r="1.7" fill="currentColor" />
-                </svg>
-              </summary>
-              <div className="audio-overflow-menu">
-                <AudioSpeedControl
-                  className="audio-speed-control-overflow"
-                  playbackRate={playbackRate}
-                  onPlaybackRateChange={setPlaybackRate}
+                <label className="field-label" htmlFor="mobile-page-input">
+                  Page
+                </label>
+                <div className="location-fields">
+                  <input
+                    id="mobile-page-input"
+                    type="text"
+                    inputMode="numeric"
+                    value={pageInput}
+                    onChange={(event) => {
+                      setPageInput(event.target.value);
+                      setMobilePageError("");
+                    }}
+                    aria-label="Page number"
+                  />
+                  <button className="go-button" type="submit">
+                    Go
+                  </button>
+                </div>
+                {mobilePageError && (
+                  <div className="navigation-error" role="alert">
+                    {mobilePageError}
+                  </div>
+                )}
+              </form>
+            </div>
+          </div>
+
+          <div className="control-settings">
+            <div className="control-divider" />
+            <span className="eyebrow">TEXT & DISPLAY</span>
+            <label className="field-label" htmlFor="edition-select">
+              Arabic text
+            </label>
+            <select
+              id="edition-select"
+              value={edition}
+              onChange={(event) => setEdition(event.target.value)}
+            >
+              {EDITIONS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={showSigns}
+                onChange={(event) => setShowSigns(event.target.checked)}
+              />
+              <span>Show recitation signs</span>
+            </label>
+
+            <label className="field-label" htmlFor="translation-select">
+              Translation
+            </label>
+            <select
+              id="translation-select"
+              value={translationId}
+              onChange={(event) => {
+                setTranslationId(event.target.value);
+                setIsPlaying(false);
+                setAudioTrack("recitation");
+                setPlayTranslation(false);
+              }}
+            >
+              {availableTranslations.map((item) => (
+                <option
+                  key={item.id}
+                  value={item.id}
+                  className={item.popular ? "popular-translation" : undefined}
+                >
+                  {item.languageName}: {item.name} {item.hasAudio ? "♫" : ""}
+                </option>
+              ))}
+            </select>
+            <fieldset className="translation-display-group">
+              <legend className="field-label">Translation display</legend>
+              <label className="check-row translation-display-option">
+                <input
+                  type="radio"
+                  name="translation-display"
+                  value="none"
+                  checked={translationDisplay === "none"}
+                  onChange={() => setTranslationDisplay("none")}
                 />
-                <a
-                  href={currentAudioUrl}
-                  download={currentAudioFileName}
-                  className="audio-overflow-download"
-                >
-                  Download audio
-                </a>
+                <span>Hide translation</span>
+              </label>
+              <label className="check-row translation-display-option mobile-translation-option-hidden">
+                <input
+                  type="radio"
+                  name="translation-display"
+                  value="fixed"
+                  checked={showFixedTranslation}
+                  onChange={() => setTranslationDisplay("fixed")}
+                />
+                <span>Fixed translation box</span>
+              </label>
+              <label className="check-row translation-display-option">
+                <input
+                  type="radio"
+                  name="translation-display"
+                  value="inline"
+                  checked={showTranslation}
+                  onChange={() => setTranslationDisplay("inline")}
+                />
+                <span>
+                  Show inline translation: (
+                  {selectedTranslation?.languageName || "—"})
+                </span>
+              </label>
+              <label className="check-row translation-display-option mobile-translation-option-hidden">
+                <input
+                  type="radio"
+                  name="translation-display"
+                  value="hover"
+                  checked={showTranslationOnHover}
+                  onChange={() => setTranslationDisplay("hover")}
+                />
+                <span>Show translation on verse hover</span>
+              </label>
+              <label className="check-row translation-display-option">
+                <input
+                  type="radio"
+                  name="translation-display"
+                  value="end"
+                  checked={showTranslationAtEnd}
+                  onChange={() => setTranslationDisplay("end")}
+                />
+                <span>Show translation at end of page</span>
+              </label>
+            </fieldset>
+
+            <div className="font-size-control">
+              <span className="field-label">Text size</span>
+              <div>
                 <button
-                  className="audio-overflow-mute"
                   type="button"
-                  aria-pressed={isAudioMuted}
-                  onClick={toggleAudioMute}
+                  aria-label="Decrease text size"
+                  onClick={() =>
+                    setFontScale((size) => Math.max(0.8, size - 0.1))
+                  }
                 >
-                  {isAudioMuted ? "Unmute audio" : "Mute audio"}
+                  −
+                </button>
+                <span>{Math.round(fontScale * 100)}%</span>
+                <button
+                  type="button"
+                  aria-label="Increase text size"
+                  onClick={() =>
+                    setFontScale((size) => Math.min(1.5, size + 0.1))
+                  }
+                >
+                  +
                 </button>
               </div>
-            </details>
-            <audio
-              className="audio-element"
-              key={currentAudioUrl}
-              ref={audioRef}
-              preload="none"
-              src={currentAudioUrl}
-              onPlay={() => setIsPlaying(true)}
-              onLoadedMetadata={(event) => {
-                const duration = event.currentTarget.duration;
-                setAudioDuration(Number.isFinite(duration) ? duration : 0);
-              }}
-              onTimeUpdate={(event) => {
-                setAudioProgress(event.currentTarget.currentTime);
-              }}
-              onDurationChange={(event) => {
-                const duration = event.currentTarget.duration;
-                setAudioDuration(Number.isFinite(duration) ? duration : 0);
-              }}
-              onPause={handleAudioPause}
-              onEnded={handleAudioEnded}
-              onError={() => {
-                setIsPlaying(false);
-                setError(
-                  audioTrack === "translation"
-                    ? "Translation audio is not available for this aya."
-                    : "This aya audio file is not available in the selected local recitation.",
-                );
-              }}
+            </div>
+
+            <div className="control-divider" />
+            <span className="eyebrow">RECITATION</span>
+            <label className="field-label" htmlFor="reciter-select">
+              Reciter
+            </label>
+            <select
+              id="reciter-select"
+              value={reciter}
+              onChange={(event) => setReciter(event.target.value)}
             >
-              Your browser does not support audio playback.
-            </audio>
+              {reciters.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            <label className="check-row translation-audio-toggle">
+              <input
+                type="checkbox"
+                checked={playTranslation}
+                disabled={!selectedTranslation?.hasAudio}
+                onChange={(event) => {
+                  const enabled = event.target.checked;
+                  setPlayTranslation(enabled);
+                  if (!enabled && audioTrack === "translation") {
+                    setAudioTrack("recitation");
+                  }
+                }}
+              />
+              <span>
+                Play {selectedTranslation?.languageName || "translation"} audio
+                after each aya
+              </span>
+            </label>
+            <div className="audio-player">
+              <button
+                className="audio-control-button"
+                type="button"
+                aria-label={isPlaying ? "Pause audio" : "Play audio"}
+                title={isPlaying ? "Pause" : "Play"}
+                onClick={toggleAudioPlayback}
+              >
+                {isPlaying ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 5h4v14H6zm8 0h4v14h-4z" fill="currentColor" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 4v16l13-8z" fill="currentColor" />
+                  </svg>
+                )}
+              </button>
+              <input
+                className="audio-progress"
+                type="range"
+                min="0"
+                max={audioDuration || 0}
+                step="0.1"
+                value={Math.min(audioProgress, audioDuration)}
+                aria-label="Audio progress"
+                disabled={!audioDuration}
+                style={{
+                  "--audio-progress": `${
+                    audioDuration ? (audioProgress / audioDuration) * 100 : 0
+                  }%`,
+                }}
+                onChange={(event) => {
+                  const player = audioRef.current;
+                  if (player) {
+                    player.currentTime = Number(event.target.value);
+                    setAudioProgress(player.currentTime);
+                  }
+                }}
+              />
+              <details className="audio-volume" ref={audioVolumeRef}>
+                <summary
+                  className="audio-control-button audio-mute-button"
+                  aria-label={`Volume controls, ${
+                    isAudioMuted
+                      ? "muted"
+                      : `${Math.round(audioVolume * 100)} percent`
+                  }`}
+                  title="Volume"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor" />
+                    {isAudioMuted ? (
+                      <path
+                        d="m16 9 5 6m0-6-5 6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                    ) : (
+                      <path
+                        d="M15 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                    )}
+                  </svg>
+                </summary>
+                <div className="audio-volume-popover">
+                  <div className="audio-slider-heading">
+                    <div className="audio-volume-label">
+                      <span>Volume</span>
+                      <output>{Math.round(audioVolume * 100)}%</output>
+                    </div>
+                    <button
+                      className="audio-slider-reset"
+                      type="button"
+                      aria-label="Reset volume to 100 percent"
+                      onClick={() => changeAudioVolume(1)}
+                    >
+                      Reset
+                    </button>
+                  </div>
+                  <input
+                    className="audio-volume-slider"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={audioVolume}
+                    aria-label="Volume"
+                    onChange={(event) => changeAudioVolume(event.target.value)}
+                  />
+                </div>
+              </details>
+              <AudioSpeedControl
+                className="audio-speed-control-inline"
+                playbackRate={playbackRate}
+                onPlaybackRateChange={setPlaybackRate}
+              />
+              <a
+                className="audio-control-button audio-download"
+                href={currentAudioUrl}
+                download={currentAudioFileName}
+                aria-label="Download audio"
+                title="Download audio"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </a>
+              <details className="audio-overflow">
+                <summary
+                  className="audio-control-button"
+                  aria-label="More audio options"
+                  title="More audio options"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="5" r="1.7" fill="currentColor" />
+                    <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+                    <circle cx="12" cy="19" r="1.7" fill="currentColor" />
+                  </svg>
+                </summary>
+                <div className="audio-overflow-menu">
+                  <AudioSpeedControl
+                    className="audio-speed-control-overflow"
+                    playbackRate={playbackRate}
+                    onPlaybackRateChange={setPlaybackRate}
+                  />
+                  <a
+                    href={currentAudioUrl}
+                    download={currentAudioFileName}
+                    className="audio-overflow-download"
+                  >
+                    Download audio
+                  </a>
+                  <button
+                    className="audio-overflow-mute"
+                    type="button"
+                    aria-pressed={isAudioMuted}
+                    onClick={toggleAudioMute}
+                  >
+                    {isAudioMuted ? "Unmute audio" : "Mute audio"}
+                  </button>
+                </div>
+              </details>
+              <audio
+                className="audio-element"
+                key={currentAudioUrl}
+                ref={audioRef}
+                preload="none"
+                src={currentAudioUrl}
+                onPlay={() => setIsPlaying(true)}
+                onLoadedMetadata={(event) => {
+                  const duration = event.currentTarget.duration;
+                  setAudioDuration(Number.isFinite(duration) ? duration : 0);
+                }}
+                onTimeUpdate={(event) => {
+                  setAudioProgress(event.currentTarget.currentTime);
+                }}
+                onDurationChange={(event) => {
+                  const duration = event.currentTarget.duration;
+                  setAudioDuration(Number.isFinite(duration) ? duration : 0);
+                }}
+                onPause={handleAudioPause}
+                onEnded={handleAudioEnded}
+                onError={() => {
+                  setIsPlaying(false);
+                  setError(
+                    audioTrack === "translation"
+                      ? "Translation audio is not available for this aya."
+                      : "This aya audio file is not available in the selected local recitation.",
+                  );
+                }}
+              >
+                Your browser does not support audio playback.
+              </audio>
+            </div>
+            {error && (
+              <>
+                <div className="control-divider" />
+                <div className="error-banner" role="alert">
+                  {error}
+                </div>
+              </>
+            )}
           </div>
-          {error && (
-            <>
-              <div className="control-divider" />
-              <div className="error-banner" role="alert">
-                {error}
+
+          <div className="control-search">
+              <form
+                className="mobile-search-form"
+                role="search"
+                onSubmit={searchQuran}
+              >
+                <label className="field-label" htmlFor="mobile-search-input">
+                  Search Quran and selected translation
+                </label>
+                <div className="location-fields">
+                  <input
+                    id="mobile-search-input"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => {
+                      searchRequestRef.current?.abort();
+                      setSearchQuery(event.target.value);
+                      setSearchResults([]);
+                      setSearchHasSubmitted(false);
+                      setSearchError("");
+                    }}
+                    placeholder="Search a word or phrase"
+                  />
+                  <button
+                    className="go-button"
+                    type="submit"
+                    disabled={isSearching}
+                  >
+                    {isSearching ? "…" : "Search"}
+                  </button>
+                </div>
+              </form>
+              {searchError && (
+                <div className="error-banner" role="alert">
+                  {searchError}
+                </div>
+              )}
+              {isSearching && (
+                <p className="mobile-search-status" role="status">
+                  Searching…
+                </p>
+              )}
+              {searchHasSubmitted && !isSearching && !searchError && (
+                <p className="mobile-search-status" role="status">
+                  {searchResults.length
+                    ? `${searchResults.length} results (maximum 50)`
+                    : "No results found."}
+                </p>
+              )}
+              <div className="mobile-search-results">
+                {searchResults.map((result) => {
+                  const resultSura = suras.find(
+                    (item) => item.number === result.sura,
+                  );
+                  return (
+                    <button
+                      className="mobile-search-result"
+                      type="button"
+                      key={`${result.sura}:${result.aya}`}
+                      onClick={() => {
+                        navigate(result.sura, result.aya);
+                        setMobilePanel(null);
+                      }}
+                    >
+                      <span className="mobile-search-result-location">
+                        {resultSura?.arabicName || arabicNumber(result.sura)}
+                        {" · "}
+                        {result.sura}:{result.aya}
+                        {" · Page "}
+                        {result.page}
+                      </span>
+                      <span
+                        className="mobile-search-result-arabic"
+                        lang="ar"
+                        dir="rtl"
+                      >
+                        {result.text}
+                      </span>
+                      {result.translation && (
+                        <span
+                          className="mobile-search-result-translation"
+                          lang={selectedTranslation?.languageCode || "fa"}
+                          dir={selectedTranslation?.direction || "rtl"}
+                        >
+                          {result.translation}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-            </>
-          )}
+          </div>
         </aside>
 
         <section
@@ -3091,7 +3420,11 @@ function App() {
             <div className="loading-state">Loading local Quran text…</div>
           )}
           {!loading && reader && (
-            <div className="quran-page">
+            <div
+              className={`quran-page${
+                mobileReaderView === "translation" ? " translation-only" : ""
+              }`}
+            >
               <div className="quran-page-header">
                 <div className="quran-page-header-margin" aria-hidden="true" />
                 <div className="quran-page-header-content">
@@ -3199,9 +3532,17 @@ function App() {
                       verses={reader.verses}
                       suras={suras}
                       translation={selectedTranslation}
-                      showTranslation={showTranslation}
-                      showTranslationOnHover={showTranslationOnHover}
-                      showTranslationAtEnd={showTranslationAtEnd}
+                      showTranslation={
+                        showTranslation || mobileReaderView === "translation"
+                      }
+                      showTranslationOnHover={
+                        showTranslationOnHover &&
+                        mobileReaderView !== "translation"
+                      }
+                      showTranslationAtEnd={
+                        showTranslationAtEnd &&
+                        mobileReaderView !== "translation"
+                      }
                       showSigns={showSigns}
                       juzStarts={juzStarts}
                       fontScale={fontScale}
@@ -3223,6 +3564,7 @@ function App() {
                 </div>
                 <QuranPageMarginMarkers
                   markers={pageMarginMarkers}
+                  mobileMarkers={leftPageMarkers}
                   pageNumber={reader.page.number}
                 />
               </div>
@@ -3272,6 +3614,115 @@ function App() {
           ? "2026"
           : `2026–${new Date().getFullYear()}`}
       </footer>
+      <nav className="mobile-bottom-nav" aria-label="Reader navigation">
+        <button
+          type="button"
+          className={activeMobilePage === "quran" ? "active" : ""}
+          aria-pressed={activeMobilePage === "quran"}
+          onClick={() => {
+            setMobileReaderView("quran");
+            setMobilePanel(null);
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22.5zm0 0V21m4-14h8m-8 4h8"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
+            />
+          </svg>
+          <span>Quran</span>
+        </button>
+        <button
+          type="button"
+          className={activeMobilePage === "translation" ? "active" : ""}
+          aria-pressed={activeMobilePage === "translation"}
+          onClick={() => {
+            setMobileReaderView("translation");
+            setMobilePanel(null);
+          }}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v14H8l-4 4zM8 8h8m-8 4h6"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
+            />
+          </svg>
+          <span>Translation</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-bottom-play${isPlaying ? " active" : ""}`}
+          aria-label={isPlaying ? "Pause recitation" : "Play recitation"}
+          title={isPlaying ? "Pause" : "Play"}
+          aria-pressed={isPlaying}
+          onClick={() => {
+            setMobilePanel(null);
+            toggleAudioPlayback();
+          }}
+        >
+          {isPlaying ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 5h4v14H7zm6 0h4v14h-4z" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z" fill="currentColor" />
+            </svg>
+          )}
+        </button>
+        <button
+          type="button"
+          className={activeMobilePage === "search" ? "active" : ""}
+          aria-expanded={mobilePanel === "search"}
+          aria-controls="mobile-control-panel"
+          onClick={() => selectMobilePanel("search")}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle
+              cx="10.8"
+              cy="10.8"
+              r="6.8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            />
+            <path
+              d="m16 16 5 5"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="1.8"
+            />
+          </svg>
+          <span>Search</span>
+        </button>
+        <button
+          type="button"
+          className={activeMobilePage === "settings" ? "active" : ""}
+          aria-expanded={mobilePanel === "settings"}
+          aria-controls="mobile-control-panel"
+          onClick={() => selectMobilePanel("settings")}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 6h16M4 12h16M4 18h16"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeWidth="1.8"
+            />
+          </svg>
+          <span>Settings</span>
+        </button>
+      </nav>
     </div>
   );
 }
