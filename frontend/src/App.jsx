@@ -2161,6 +2161,16 @@ function App() {
     }
     return juz;
   }, [juzStarts, location.sura, location.aya]);
+  const currentSuraHeader = currentSura
+    ? `سورة ${currentSura.arabicName}${
+        currentSura.revelationType
+          ? `\n(${currentSura.revelationType === "Meccan" ? "مكية" : "مدنية"})`
+          : ""
+      }`
+    : `سورة ${arabicNumber(location.sura)}`;
+  const currentJuzNumber = reader?.current.juz || 1;
+  const currentJuzName = arabicNumberName(currentJuzNumber);
+  const currentJuzHeader = `جزء ${currentJuzName}\n(${arabicNumber(currentJuzNumber)})`;
   const currentHezbPortion = useMemo(() => {
     let portion = "";
     for (const start of hezbStarts) {
@@ -2674,18 +2684,13 @@ function App() {
           type="button"
           onClick={() => openMobileNavigation("sura")}
         >
-          <span>Sura</span>
-          <strong dir="rtl">
-            {currentSura?.arabicName || arabicNumber(location.sura)}
-          </strong>
+          <strong dir="rtl">{currentSuraHeader}</strong>
         </button>
         <div className="mobile-page-navigation" dir="ltr">
           <button
             type="button"
             onClick={() => changePage(1)}
-            disabled={
-              isPageNavigationLoading || reader?.page.number === 604
-            }
+            disabled={isPageNavigationLoading || reader?.page.number === 604}
             aria-label="Next page"
           >
             ◄
@@ -2712,8 +2717,7 @@ function App() {
           type="button"
           onClick={() => openMobileNavigation("juz")}
         >
-          <span>Juz</span>
-          <strong>{arabicNumber(currentJuz || 1)}</strong>
+          <strong dir="rtl">{currentJuzHeader}</strong>
         </button>
       </header>
 
@@ -3251,96 +3255,96 @@ function App() {
           </div>
 
           <div className="control-search">
-              <form
-                className="mobile-search-form"
-                role="search"
-                onSubmit={searchQuran}
-              >
-                <label className="field-label" htmlFor="mobile-search-input">
-                  Search Quran and selected translation
-                </label>
-                <div className="location-fields">
-                  <input
-                    id="mobile-search-input"
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => {
-                      searchRequestRef.current?.abort();
-                      setSearchQuery(event.target.value);
-                      setSearchResults([]);
-                      setSearchHasSubmitted(false);
-                      setSearchError("");
-                    }}
-                    placeholder="Search a word or phrase"
-                  />
-                  <button
-                    className="go-button"
-                    type="submit"
-                    disabled={isSearching}
-                  >
-                    {isSearching ? "…" : "Search"}
-                  </button>
-                </div>
-              </form>
-              {searchError && (
-                <div className="error-banner" role="alert">
-                  {searchError}
-                </div>
-              )}
-              {isSearching && (
-                <p className="mobile-search-status" role="status">
-                  Searching…
-                </p>
-              )}
-              {searchHasSubmitted && !isSearching && !searchError && (
-                <p className="mobile-search-status" role="status">
-                  {searchResults.length
-                    ? `${searchResults.length} results (maximum 50)`
-                    : "No results found."}
-                </p>
-              )}
-              <div className="mobile-search-results">
-                {searchResults.map((result) => {
-                  const resultSura = suras.find(
-                    (item) => item.number === result.sura,
-                  );
-                  return (
-                    <button
-                      className="mobile-search-result"
-                      type="button"
-                      key={`${result.sura}:${result.aya}`}
-                      onClick={() => {
-                        navigate(result.sura, result.aya);
-                        setMobilePanel(null);
-                      }}
-                    >
-                      <span className="mobile-search-result-location">
-                        {resultSura?.arabicName || arabicNumber(result.sura)}
-                        {" · "}
-                        {result.sura}:{result.aya}
-                        {" · Page "}
-                        {result.page}
-                      </span>
-                      <span
-                        className="mobile-search-result-arabic"
-                        lang="ar"
-                        dir="rtl"
-                      >
-                        {result.text}
-                      </span>
-                      {result.translation && (
-                        <span
-                          className="mobile-search-result-translation"
-                          lang={selectedTranslation?.languageCode || "fa"}
-                          dir={selectedTranslation?.direction || "rtl"}
-                        >
-                          {result.translation}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+            <form
+              className="mobile-search-form"
+              role="search"
+              onSubmit={searchQuran}
+            >
+              <label className="field-label" htmlFor="mobile-search-input">
+                Search Quran and selected translation
+              </label>
+              <div className="location-fields">
+                <input
+                  id="mobile-search-input"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => {
+                    searchRequestRef.current?.abort();
+                    setSearchQuery(event.target.value);
+                    setSearchResults([]);
+                    setSearchHasSubmitted(false);
+                    setSearchError("");
+                  }}
+                  placeholder="Search a word or phrase"
+                />
+                <button
+                  className="go-button"
+                  type="submit"
+                  disabled={isSearching}
+                >
+                  {isSearching ? "…" : "Search"}
+                </button>
               </div>
+            </form>
+            {searchError && (
+              <div className="error-banner" role="alert">
+                {searchError}
+              </div>
+            )}
+            {isSearching && (
+              <p className="mobile-search-status" role="status">
+                Searching…
+              </p>
+            )}
+            {searchHasSubmitted && !isSearching && !searchError && (
+              <p className="mobile-search-status" role="status">
+                {searchResults.length
+                  ? `${searchResults.length} results (maximum 50)`
+                  : "No results found."}
+              </p>
+            )}
+            <div className="mobile-search-results">
+              {searchResults.map((result) => {
+                const resultSura = suras.find(
+                  (item) => item.number === result.sura,
+                );
+                return (
+                  <button
+                    className="mobile-search-result"
+                    type="button"
+                    key={`${result.sura}:${result.aya}`}
+                    onClick={() => {
+                      navigate(result.sura, result.aya);
+                      setMobilePanel(null);
+                    }}
+                  >
+                    <span className="mobile-search-result-location">
+                      {resultSura?.arabicName || arabicNumber(result.sura)}
+                      {" · "}
+                      {result.sura}:{result.aya}
+                      {" · Page "}
+                      {result.page}
+                    </span>
+                    <span
+                      className="mobile-search-result-arabic"
+                      lang="ar"
+                      dir="rtl"
+                    >
+                      {result.text}
+                    </span>
+                    {result.translation && (
+                      <span
+                        className="mobile-search-result-translation"
+                        lang={selectedTranslation?.languageCode || "fa"}
+                        dir={selectedTranslation?.direction || "rtl"}
+                      >
+                        {result.translation}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </aside>
 
@@ -3362,14 +3366,7 @@ function App() {
                 <div className="quran-page-header-margin" aria-hidden="true" />
                 <div className="quran-page-header-content">
                   <div className="quran-sura-name" dir="rtl">
-                    <strong>
-                      {currentSura
-                        ? `سورة ${currentSura.arabicName}`
-                        : `سورة ${arabicNumber(location.sura)}`}
-                      {currentSura?.revelationType &&
-                        ` (${currentSura.revelationType == "Meccan" ? "مكية" : "مدنية"}`}
-                      )
-                    </strong>
+                    <strong>{currentSuraHeader}</strong>
                   </div>
                   <div className="quran-page-navigation" dir="ltr">
                     <button
@@ -3434,10 +3431,7 @@ function App() {
                     </button>
                   </div>
                   <div className="quran-juz-name" dir="rtl">
-                    <strong>
-                      جزء {arabicNumberName(reader.current.juz)}
-                      &nbsp;({arabicNumber(reader.current.juz)})
-                    </strong>
+                    <strong>{currentJuzHeader}</strong>
                   </div>
                 </div>
                 <div className="quran-page-header-margin" aria-hidden="true" />

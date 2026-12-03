@@ -1196,18 +1196,19 @@ button {
   }
   .mobile-reader-sura strong,
   .mobile-reader-juz strong {
-    max-width: 125px;
-    overflow: hidden;
+    max-width: 100%;
     font-family: hafs, "Times New Roman", serif;
-    font-size: 14px;
+    font-size: clamp(9px, 3vw, 12px);
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.15;
+    white-space: pre-line;
   }
   .mobile-page-navigation {
     display: flex;
     align-items: center;
     gap: 5px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
   }
   .mobile-page-navigation button {
     min-width: 30px;
