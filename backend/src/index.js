@@ -267,6 +267,18 @@ app.get("/api/translations", (_request, response) => {
 app.get("/api/search", (request, response) => {
   const query =
     typeof request.query.q === "string" ? request.query.q.trim() : "";
+  const page =
+    request.query.page === undefined
+      ? 1
+      : positiveInteger(request.query.page, "page");
+  const pageSize =
+    request.query.pageSize === undefined
+      ? request.query.page === undefined
+        ? 50
+        : 20
+      : positiveInteger(request.query.pageSize, "pageSize");
+  const offset =
+    page && pageSize ? (page - 1) * pageSize : Number.POSITIVE_INFINITY;
   const edition = selectedEdition(
     request.query.edition || "quran_text_uthmani",
   );
@@ -277,19 +289,20 @@ app.get("/api/search", (request, response) => {
     !normalizedQuery ||
     normalizedQuery.length > 120 ||
     !edition ||
-    !translation
+    !translation ||
+    !page ||
+    !pageSize ||
+    pageSize > 50 ||
+    !Number.isSafeInteger(offset)
   ) {
     response.status(400).json({
-      error: "Provide a search term of at most 120 characters and valid editions.",
+      error:
+        "Provide a search term of at most 120 characters, valid editions, and a valid page.",
     });
     return;
   }
 
-  const results = db
-    .prepare(
-      `
-    SELECT base.sura, base.aya, page.page,
-      edition.text AS text, translation.text AS translation
+  const searchFrom = `
     FROM quran_text_uthmani AS base
     JOIN ${edition} AS edition ON edition."index" = base."index"
     LEFT JOIN ${translation.tableName} AS translation
@@ -298,13 +311,35 @@ app.get("/api/search", (request, response) => {
       ON base."index" BETWEEN page.start_index AND page.end_index
     WHERE instr(normalize_search_text(edition.text), ?) > 0
       OR instr(normalize_search_text(COALESCE(translation.text, '')), ?) > 0
-    ORDER BY base."index"
-    LIMIT 50
+  `;
+  const totals = db
+    .prepare(
+      `
+    SELECT COUNT(*) AS totalResults,
+      COUNT(DISTINCT base.sura || ':' || base.aya) AS totalAyas
+    ${searchFrom}
   `,
     )
-    .all(normalizedQuery, normalizedQuery);
+    .get(normalizedQuery, normalizedQuery);
+  const results = db
+    .prepare(
+      `
+    SELECT base.sura, base.aya, page.page,
+      edition.text AS text, translation.text AS translation
+    ${searchFrom}
+    ORDER BY base."index"
+    LIMIT ? OFFSET ?
+  `,
+    )
+    .all(normalizedQuery, normalizedQuery, pageSize, offset);
 
-  response.json({ results });
+  response.json({
+    results,
+    totalResults: totals.totalResults,
+    totalAyas: totals.totalAyas,
+    page,
+    pageSize,
+  });
 });
 
 app.get("/api/pages/:page", (request, response) => {

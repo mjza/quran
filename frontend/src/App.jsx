@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import { formatQuranText } from "./quranText.js";
+import { findSearchTextMatches } from "./searchText.js";
 
 const EDITIONS = [
   ["quran_text_uthmani", "Uthmani"],
@@ -179,6 +180,31 @@ function arabicNumberName(value) {
 
 function formatAyaNumber(value) {
   return `\u200e﴿${arabicNumber(value)}﴾\u200f`;
+}
+
+function renderHighlightedSearchText(text, query) {
+  const matches = findSearchTextMatches(text, query);
+  if (!matches.length) {
+    return text;
+  }
+
+  const parts = [];
+  let cursor = 0;
+  matches.forEach((match, index) => {
+    if (match.start > cursor) {
+      parts.push(text.slice(cursor, match.start));
+    }
+    parts.push(
+      <mark className="search-match" key={`search-match-${index}`}>
+        {text.slice(match.start, match.end)}
+      </mark>,
+    );
+    cursor = match.end;
+  });
+  if (cursor < text.length) {
+    parts.push(text.slice(cursor));
+  }
+  return parts;
 }
 
 function formatTranslationAyaNumber(value, direction) {
@@ -1978,10 +2004,15 @@ function FixedTranslationBox({
   );
 }
 
+const SEARCH_PAGE_SIZE = 20;
+
 function App() {
   const [location, setLocation] = useState(readHash);
   const [isNarrowMobileViewport, setIsNarrowMobileViewport] = useState(
     () => window.innerWidth < 600,
+  );
+  const [isDesktopViewport, setIsDesktopViewport] = useState(
+    () => window.innerWidth >= 1024,
   );
   const [reader, setReader] = useState(null);
   const [suras, setSuras] = useState([]);
@@ -1999,6 +2030,9 @@ function App() {
   const [mobilePageError, setMobilePageError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
+  const [searchTotalResults, setSearchTotalResults] = useState(0);
+  const [searchTotalAyas, setSearchTotalAyas] = useState(0);
+  const [searchPage, setSearchPage] = useState(1);
   const [isSearching, setIsSearching] = useState(false);
   const [searchHasSubmitted, setSearchHasSubmitted] = useState(false);
   const [searchError, setSearchError] = useState("");
@@ -2034,8 +2068,10 @@ function App() {
   const pageNavigationTargetRef = useRef(null);
 
   useEffect(() => {
-    const updateViewport = () =>
+    const updateViewport = () => {
       setIsNarrowMobileViewport(window.innerWidth < 600);
+      setIsDesktopViewport(window.innerWidth >= 1024);
+    };
     window.addEventListener("resize", updateViewport);
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
@@ -2663,11 +2699,17 @@ function App() {
     setMobilePanel(null);
   };
 
-  const searchQuran = async (event) => {
-    event.preventDefault();
-    const query = searchQuery.trim();
-    if (!query) {
+  const performSearch = async (query, pageNumber) => {
+    const normalizedQuery = query.trim();
+    setSearchHasSubmitted(true);
+    if (!normalizedQuery) {
+      searchRequestRef.current?.abort();
+      searchRequestRef.current = null;
+      setIsSearching(false);
       setSearchResults([]);
+      setSearchTotalResults(0);
+      setSearchTotalAyas(0);
+      setSearchPage(1);
       setSearchError("Enter a word or phrase to search.");
       return;
     }
@@ -2676,15 +2718,23 @@ function App() {
     const controller = new AbortController();
     searchRequestRef.current = controller;
     setIsSearching(true);
-    setSearchHasSubmitted(true);
+    setSearchPage(pageNumber);
     setSearchError("");
+    const pageSize = isDesktopViewport ? SEARCH_PAGE_SIZE : 50;
     try {
-      const { results } = await requestJson(
-        `/api/search?q=${encodeURIComponent(query)}&edition=${edition}&translation=${encodeURIComponent(translationId)}`,
+      const response = await requestJson(
+        `/api/search?q=${encodeURIComponent(normalizedQuery)}&edition=${edition}&translation=${encodeURIComponent(translationId)}&page=${pageNumber}&pageSize=${pageSize}`,
         controller.signal,
       );
       if (searchRequestRef.current === controller) {
-        setSearchResults(results);
+        setSearchResults(response.results);
+        setSearchTotalResults(response.totalResults ?? response.results.length);
+        setSearchTotalAyas(
+          response.totalAyas ??
+            new Set(
+              response.results.map((result) => `${result.sura}:${result.aya}`),
+            ).size,
+        );
       }
     } catch (requestError) {
       if (
@@ -2699,6 +2749,34 @@ function App() {
         setIsSearching(false);
       }
     }
+  };
+
+  const searchQuran = (event) => {
+    event.preventDefault();
+    void performSearch(searchQuery, 1);
+  };
+
+  const searchPageCount = Math.max(
+    1,
+    Math.ceil(searchTotalResults / SEARCH_PAGE_SIZE),
+  );
+  const changeSearchPage = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= searchPageCount) {
+      void performSearch(searchQuery, pageNumber);
+    }
+  };
+
+  const updateSearchQuery = (query) => {
+    searchRequestRef.current?.abort();
+    searchRequestRef.current = null;
+    setSearchQuery(query);
+    setSearchResults([]);
+    setSearchTotalResults(0);
+    setSearchTotalAyas(0);
+    setSearchPage(1);
+    setSearchHasSubmitted(false);
+    setSearchError("");
+    setIsSearching(false);
   };
 
   const navigateOnKeyDown = (event, sura, aya) => {
@@ -2789,6 +2867,61 @@ function App() {
           }`}
           aria-label="Reader controls"
         >
+          <form
+            className="desktop-search-form"
+            role="search"
+            onSubmit={searchQuran}
+          >
+            <label className="field-label" htmlFor="desktop-search-input">
+              Search Quran and selected translation
+            </label>
+            <div className="location-fields desktop-search-fields">
+              <input
+                id="desktop-search-input"
+                type="search"
+                value={searchQuery}
+                onChange={(event) => updateSearchQuery(event.target.value)}
+                placeholder="Search a word or phrase"
+              />
+              <button
+                className="go-button desktop-search-button"
+                type="submit"
+                disabled={isSearching}
+                aria-label="Search"
+                title="Search"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle
+                    cx="10.8"
+                    cy="10.8"
+                    r="6.8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  />
+                  <path
+                    d="m16 16 5 5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeWidth="1.8"
+                  />
+                </svg>
+              </button>
+            </div>
+          </form>
+          <button
+            className="desktop-search-back"
+            type="button"
+            disabled={!searchHasSubmitted}
+            onClick={() => {
+              setSearchHasSubmitted(false);
+              setSearchError("");
+            }}
+          >
+            {"<"} Back to Quran Page
+          </button>
+          <div className="control-divider desktop-search-divider" />
           <div className="control-navigation">
             <div className="panel-heading">
               <span className="eyebrow">READING POSITION</span>
@@ -3324,13 +3457,7 @@ function App() {
                   id="mobile-search-input"
                   type="search"
                   value={searchQuery}
-                  onChange={(event) => {
-                    searchRequestRef.current?.abort();
-                    setSearchQuery(event.target.value);
-                    setSearchResults([]);
-                    setSearchHasSubmitted(false);
-                    setSearchError("");
-                  }}
+                  onChange={(event) => updateSearchQuery(event.target.value)}
                   placeholder="Search a word or phrase"
                 />
                 <button
@@ -3371,6 +3498,7 @@ function App() {
                     key={`${result.sura}:${result.aya}`}
                     onClick={() => {
                       navigate(result.sura, result.aya);
+                      setSearchHasSubmitted(false);
                       setMobilePanel(null);
                     }}
                   >
@@ -3409,18 +3537,294 @@ function App() {
           aria-label="Quran text"
           ref={readerColumnRef}
         >
-          {loading && (
+          {isDesktopViewport && searchHasSubmitted && (
+            <section
+              className="quran-page desktop-search-page"
+              aria-label="Search results"
+            >
+              <header className="quran-page-header search-results-page-header">
+                <strong>Search results</strong>
+              </header>
+              <div
+                className="search-results-content"
+                style={{
+                  "--translation-font-family":
+                    selectedTranslation?.fontList.join(", ") ||
+                    '"Segoe UI", Tahoma, sans-serif',
+                }}
+              >
+                <div className="search-results-summary-row">
+                  <p className="search-results-summary" role="status">
+                    {isSearching
+                      ? "Searching…"
+                      : `${searchTotalResults} results in ${searchTotalAyas} ayas`}
+                  </p>
+                  <span className="search-results-query" dir="auto">
+                    {searchQuery}
+                  </span>
+                </div>
+                {searchError && (
+                  <p
+                    className="search-results-message error-banner"
+                    role="alert"
+                  >
+                    {searchError}
+                  </p>
+                )}
+                {!isSearching && !searchError && searchTotalResults === 0 && (
+                  <p className="search-results-message">No results found.</p>
+                )}
+                {!isSearching && !searchError && searchResults.length > 0 && (
+                  <div className="desktop-search-results">
+                    {searchResults.map((result, index) => {
+                      const rowNumber =
+                        (searchPage - 1) * SEARCH_PAGE_SIZE + index + 1;
+                      const resultSura = suras.find(
+                        (item) => item.number === result.sura,
+                      );
+                      return (
+                        <button
+                          className="desktop-search-result"
+                          type="button"
+                          key={`${result.sura}:${result.aya}`}
+                          aria-label={`Open search result ${rowNumber}, ${result.sura}:${result.aya}`}
+                          onClick={() => {
+                            navigate(result.sura, result.aya);
+                            setSearchHasSubmitted(false);
+                            setMobilePanel(null);
+                          }}
+                        >
+                          <span
+                            className="desktop-search-result-number"
+                            aria-hidden="true"
+                          >
+                            {rowNumber}
+                          </span>
+                          <span className="desktop-search-result-content">
+                            <span className="desktop-search-result-location">
+                              Page {result.page}
+                            </span>
+                            <span
+                              className="desktop-search-result-arabic"
+                              lang="ar"
+                              dir="rtl"
+                            >
+                              {renderHighlightedSearchText(
+                                result.text,
+                                searchQuery,
+                              )}{" "}
+                              <span className="desktop-search-result-aya-reference ayaNumber">
+                                {`\u200e﴿${
+                                  resultSura?.arabicName ||
+                                  arabicNumber(result.sura)
+                                }، ${arabicNumber(result.aya)}﴾\u200f`}
+                              </span>
+                            </span>
+                            {translationDisplay !== "none" &&
+                              result.translation && (
+                                <span
+                                  className="desktop-search-result-translation"
+                                  lang={
+                                    selectedTranslation?.languageCode || "fa"
+                                  }
+                                  dir={selectedTranslation?.direction || "rtl"}
+                                >
+                                  {renderHighlightedSearchText(
+                                    result.translation,
+                                    searchQuery,
+                                  )}
+                                </span>
+                              )}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {!isSearching && !searchError && searchPageCount > 1 && (
+                  <nav
+                    className="search-results-pagination"
+                    aria-label="Search result pages"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => changeSearchPage(searchPage - 1)}
+                      disabled={searchPage === 1}
+                      aria-label="Previous search results"
+                      title="Previous"
+                    >
+                      ◄
+                    </button>
+                    <span>
+                      Page {searchPage} of {searchPageCount}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => changeSearchPage(searchPage + 1)}
+                      disabled={searchPage === searchPageCount}
+                      aria-label="Next search results"
+                      title="Next"
+                    >
+                      ►
+                    </button>
+                  </nav>
+                )}
+              </div>
+            </section>
+          )}
+          {(!isDesktopViewport || !searchHasSubmitted) && loading && (
             <div className="loading-state">Loading local Quran text…</div>
           )}
-          {!loading && reader && (
-            <div className="quran-page">
-              <div className="quran-page-header">
-                <div className="quran-page-header-margin" aria-hidden="true" />
-                <div className="quran-page-header-content">
-                  <div className="quran-sura-name" dir="rtl">
-                    <strong>{currentSuraHeader}</strong>
+          {(!isDesktopViewport || !searchHasSubmitted) &&
+            !loading &&
+            reader && (
+              <div className="quran-page">
+                <div className="quran-page-header">
+                  <div
+                    className="quran-page-header-margin"
+                    aria-hidden="true"
+                  />
+                  <div className="quran-page-header-content">
+                    <div className="quran-sura-name" dir="rtl">
+                      <strong>{currentSuraHeader}</strong>
+                    </div>
+                    <div className="quran-page-navigation" dir="ltr">
+                      <button
+                        type="button"
+                        onClick={() => changePage(1)}
+                        disabled={
+                          isPageNavigationLoading || reader.page.number === 604
+                        }
+                        aria-label="Next page"
+                      >
+                        ◄
+                      </button>
+                      <label>
+                        <span className="visually-hidden">Page number</span>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          value={
+                            isPageInputFocused
+                              ? pageInput
+                              : arabicNumber(normalizeArabicDigits(pageInput))
+                          }
+                          disabled={isPageNavigationLoading}
+                          onFocus={() => setIsPageInputFocused(true)}
+                          onChange={(event) => setPageInput(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter") {
+                              event.preventDefault();
+                              event.currentTarget.blur();
+                            }
+                          }}
+                          onBlur={() => {
+                            setIsPageInputFocused(false);
+                            const normalizedPageInput =
+                              normalizeArabicDigits(pageInput);
+                            const pageNumber = Number(normalizedPageInput);
+                            if (
+                              normalizedPageInput &&
+                              Number.isInteger(pageNumber) &&
+                              pageNumber >= 1 &&
+                              pageNumber <= 604 &&
+                              pageNumber !== reader.page.number
+                            ) {
+                              setPageInput(String(pageNumber));
+                              goToPage(pageNumber);
+                            } else {
+                              setPageInput(String(reader.page.number));
+                            }
+                          }}
+                          aria-label="Page number"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => changePage(-1)}
+                        disabled={
+                          isPageNavigationLoading || reader.page.number === 1
+                        }
+                        aria-label="Previous page"
+                      >
+                        ►
+                      </button>
+                    </div>
+                    <div className="quran-juz-name" dir="rtl">
+                      <strong>{currentJuzHeader}</strong>
+                    </div>
                   </div>
-                  <div className="quran-page-navigation" dir="ltr">
+                  <div
+                    className="quran-page-header-margin"
+                    aria-hidden="true"
+                  />
+                </div>
+                <div className="quran-page-content">
+                  <QuranPageMarginMarkers
+                    markers={leftPageMarkers}
+                    pageNumber={reader.page.number}
+                  />
+                  <div className="quran-page-frame-column">
+                    <div
+                      className={`page-navigation-progress${
+                        isPageNavigationLoading ? " is-loading" : ""
+                      }`}
+                      role="progressbar"
+                      aria-label="Loading page"
+                      aria-hidden={!isPageNavigationLoading}
+                    />
+                    <div
+                      className="quran-frame quran-frame-top"
+                      aria-hidden="true"
+                    />
+                    <div className="quran-frame quran-frame-middle">
+                      {mobileReaderView === "translation" ? (
+                        <TranslationPage
+                          verses={reader.verses}
+                          translation={selectedTranslation}
+                          playingTranslation={
+                            audioTrack === "translation" && isPlaying
+                              ? location
+                              : null
+                          }
+                        />
+                      ) : (
+                        <QuranLines
+                          verses={reader.verses}
+                          suras={suras}
+                          translation={selectedTranslation}
+                          showTranslation={showTranslation}
+                          showTranslationOnHover={showTranslationOnHover}
+                          showTranslationAtEnd={showTranslationAtEnd}
+                          showSigns={showSigns}
+                          juzStarts={juzStarts}
+                          fontScale={fontScale}
+                          pageNumber={reader.page.number}
+                          location={location}
+                          playingTranslation={
+                            audioTrack === "translation" && isPlaying
+                              ? location
+                              : null
+                          }
+                          navigate={navigate}
+                          navigateOnKeyDown={navigateOnKeyDown}
+                        />
+                      )}
+                    </div>
+                    <div
+                      className="quran-frame quran-frame-bottom"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <QuranPageMarginMarkers
+                    markers={pageMarginMarkers}
+                    mobileMarkers={leftPageMarkers}
+                    pageNumber={reader.page.number}
+                  />
+                </div>
+                <div className="quran-page-footer" dir="ltr">
+                  <div aria-hidden="true" />
+                  <div className="quran-page-footer-content">
                     <button
                       type="button"
                       onClick={() => changePage(1)}
@@ -3431,46 +3835,7 @@ function App() {
                     >
                       ◄
                     </button>
-                    <label>
-                      <span className="visually-hidden">Page number</span>
-                      <input
-                        type="text"
-                        inputMode="numeric"
-                        value={
-                          isPageInputFocused
-                            ? pageInput
-                            : arabicNumber(normalizeArabicDigits(pageInput))
-                        }
-                        disabled={isPageNavigationLoading}
-                        onFocus={() => setIsPageInputFocused(true)}
-                        onChange={(event) => setPageInput(event.target.value)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter") {
-                            event.preventDefault();
-                            event.currentTarget.blur();
-                          }
-                        }}
-                        onBlur={() => {
-                          setIsPageInputFocused(false);
-                          const normalizedPageInput =
-                            normalizeArabicDigits(pageInput);
-                          const pageNumber = Number(normalizedPageInput);
-                          if (
-                            normalizedPageInput &&
-                            Number.isInteger(pageNumber) &&
-                            pageNumber >= 1 &&
-                            pageNumber <= 604 &&
-                            pageNumber !== reader.page.number
-                          ) {
-                            setPageInput(String(pageNumber));
-                            goToPage(pageNumber);
-                          } else {
-                            setPageInput(String(reader.page.number));
-                          }
-                        }}
-                        aria-label="Page number"
-                      />
-                    </label>
+                    <span>{arabicNumber(reader.page.number)}</span>
                     <button
                       type="button"
                       onClick={() => changePage(-1)}
@@ -3482,104 +3847,10 @@ function App() {
                       ►
                     </button>
                   </div>
-                  <div className="quran-juz-name" dir="rtl">
-                    <strong>{currentJuzHeader}</strong>
-                  </div>
+                  <div aria-hidden="true" />
                 </div>
-                <div className="quran-page-header-margin" aria-hidden="true" />
               </div>
-              <div className="quran-page-content">
-                <QuranPageMarginMarkers
-                  markers={leftPageMarkers}
-                  pageNumber={reader.page.number}
-                />
-                <div className="quran-page-frame-column">
-                  <div
-                    className={`page-navigation-progress${
-                      isPageNavigationLoading ? " is-loading" : ""
-                    }`}
-                    role="progressbar"
-                    aria-label="Loading page"
-                    aria-hidden={!isPageNavigationLoading}
-                  />
-                  <div
-                    className="quran-frame quran-frame-top"
-                    aria-hidden="true"
-                  />
-                  <div className="quran-frame quran-frame-middle">
-                    {mobileReaderView === "translation" ? (
-                      <TranslationPage
-                        verses={reader.verses}
-                        translation={selectedTranslation}
-                        playingTranslation={
-                          audioTrack === "translation" && isPlaying
-                            ? location
-                            : null
-                        }
-                      />
-                    ) : (
-                      <QuranLines
-                        verses={reader.verses}
-                        suras={suras}
-                        translation={selectedTranslation}
-                        showTranslation={showTranslation}
-                        showTranslationOnHover={showTranslationOnHover}
-                        showTranslationAtEnd={showTranslationAtEnd}
-                        showSigns={showSigns}
-                        juzStarts={juzStarts}
-                        fontScale={fontScale}
-                        pageNumber={reader.page.number}
-                        location={location}
-                        playingTranslation={
-                          audioTrack === "translation" && isPlaying
-                            ? location
-                            : null
-                        }
-                        navigate={navigate}
-                        navigateOnKeyDown={navigateOnKeyDown}
-                      />
-                    )}
-                  </div>
-                  <div
-                    className="quran-frame quran-frame-bottom"
-                    aria-hidden="true"
-                  />
-                </div>
-                <QuranPageMarginMarkers
-                  markers={pageMarginMarkers}
-                  mobileMarkers={leftPageMarkers}
-                  pageNumber={reader.page.number}
-                />
-              </div>
-              <div className="quran-page-footer" dir="ltr">
-                <div aria-hidden="true" />
-                <div className="quran-page-footer-content">
-                  <button
-                    type="button"
-                    onClick={() => changePage(1)}
-                    disabled={
-                      isPageNavigationLoading || reader.page.number === 604
-                    }
-                    aria-label="Next page"
-                  >
-                    ◄
-                  </button>
-                  <span>{arabicNumber(reader.page.number)}</span>
-                  <button
-                    type="button"
-                    onClick={() => changePage(-1)}
-                    disabled={
-                      isPageNavigationLoading || reader.page.number === 1
-                    }
-                    aria-label="Previous page"
-                  >
-                    ►
-                  </button>
-                </div>
-                <div aria-hidden="true" />
-              </div>
-            </div>
-          )}
+            )}
           {showFixedTranslation && (
             <FixedTranslationBox
               containerRef={readerColumnRef}
