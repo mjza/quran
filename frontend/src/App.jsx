@@ -1980,6 +1980,9 @@ function FixedTranslationBox({
 
 function App() {
   const [location, setLocation] = useState(readHash);
+  const [isNarrowMobileViewport, setIsNarrowMobileViewport] = useState(
+    () => window.innerWidth < 600,
+  );
   const [reader, setReader] = useState(null);
   const [suras, setSuras] = useState([]);
   const [juzStarts, setJuzStarts] = useState([]);
@@ -2029,6 +2032,13 @@ function App() {
   const pageNavigationLoadingRef = useRef(false);
   const pageNavigationLastStartedAtRef = useRef(0);
   const pageNavigationTargetRef = useRef(null);
+
+  useEffect(() => {
+    const updateViewport = () =>
+      setIsNarrowMobileViewport(window.innerWidth < 600);
+    window.addEventListener("resize", updateViewport);
+    return () => window.removeEventListener("resize", updateViewport);
+  }, []);
 
   const selectedTranslation = translations.find(
     (item) => item.id === translationId,
@@ -2206,16 +2216,17 @@ function App() {
     }
     return juz;
   }, [juzStarts, location.sura, location.aya]);
+  const headerSeparator = isNarrowMobileViewport ? "\n" : "  ";
   const currentSuraHeader = currentSura
     ? `سورة ${currentSura.arabicName}${
         currentSura.revelationType
-          ? `\n(${currentSura.revelationType === "Meccan" ? "مكية" : "مدنية"})`
+          ? `${headerSeparator}(${currentSura.revelationType === "Meccan" ? "مكية" : "مدنية"})`
           : ""
       }`
     : `سورة ${arabicNumber(location.sura)}`;
   const currentJuzNumber = reader?.current.juz || 1;
   const currentJuzName = arabicNumberName(currentJuzNumber);
-  const currentJuzHeader = `جزء ${currentJuzName}\n(${arabicNumber(currentJuzNumber)})`;
+  const currentJuzHeader = `جزء ${currentJuzName}${headerSeparator}(${arabicNumber(currentJuzNumber)})`;
   const currentHezbPortion = useMemo(() => {
     let portion = "";
     for (const start of hezbStarts) {

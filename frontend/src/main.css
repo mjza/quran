@@ -1230,7 +1230,7 @@ button {
     opacity: 0.35;
   }
   .mobile-page-navigation .mobile-page-number {
-    min-width: 42px;
+    min-width: 70px;
     color: #34372d;
     font-family: Georgia, "Times New Roman", serif;
     font-size: 18px;
