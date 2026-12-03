@@ -939,9 +939,10 @@ function QuranLines({
         pageNumber > 2
           ? FIXED_ARABIC_LINE_COUNT
           : OPENING_PAGE_ARABIC_LINE_COUNT;
-      const arabicMeasurements = fixedDesktopPage
-        ? measureTokenWidths(arabicMeasureRef.current, streams.arabicTokens)
-        : null;
+      const arabicMeasurements = measureTokenWidths(
+        arabicMeasureRef.current,
+        streams.arabicTokens,
+      );
       const translationMeasurements = showTranslation
         ? measureTokenWidths(
             translationMeasureRef.current,
@@ -1119,74 +1120,6 @@ function QuranLines({
       </span>
     );
   };
-
-  const renderContinuousArabic = () => {
-    const output = [];
-    for (let index = 0; index < streams.arabicItems.length; ) {
-      const item = streams.arabicItems[index];
-      if (item.kind === "heading") {
-        output.push(renderSuraHeading(item));
-        index += 1;
-      } else if (item.kind === "basmala") {
-        output.push(
-          <div className="basmala-row" key={item.key}>
-            <span className="basmala" lang="ar" dir="rtl">
-              {item.tokens.map((token) => renderToken(token))}
-            </span>
-          </div>,
-        );
-        index += 1;
-      } else if (
-        pageNumber === 1 &&
-        item.token.verse.sura === 1 &&
-        item.token.verse.aya === 1
-      ) {
-        const tokens = [];
-        while (
-          index < streams.arabicItems.length &&
-          streams.arabicItems[index].kind === "token" &&
-          streams.arabicItems[index].token.verse === item.token.verse
-        ) {
-          tokens.push(streams.arabicItems[index].token);
-          index += 1;
-        }
-        output.push(
-          <div className="basmala-row" key="basmala-verse-1">
-            <span className="basmala" lang="ar" dir="rtl">
-              {renderAyaFragment(tokens, "basmala-verse-1")}
-            </span>
-          </div>,
-        );
-      } else {
-        const tokens = [];
-        while (
-          index < streams.arabicItems.length &&
-          streams.arabicItems[index].kind === "token" &&
-          streams.arabicItems[index].token.verse === item.token.verse
-        ) {
-          tokens.push(streams.arabicItems[index].token);
-          index += 1;
-        }
-        output.push(
-          renderAyaFragment(
-            tokens,
-            `aya-${item.token.verse.sura}:${item.token.verse.aya}`,
-          ),
-        );
-      }
-    }
-    return output;
-  };
-
-  const isFixedDesktopPage = isDesktopViewport && pageNumber >= 1;
-  if (!showTranslation && !isFixedDesktopPage) {
-    return (
-      <div className="quran-text" style={fontStyle}>
-        {renderContinuousArabic()}
-        {!showTranslation && showTranslationAtEnd && renderTranslationAtEnd()}
-      </div>
-    );
-  }
 
   let pendingHeadings = [];
   let currentArabicLine = null;
@@ -1448,7 +1381,7 @@ function QuranLines({
     }
 
     const displayTokens =
-      lineMaps?.fixedArabic && line.kind === "arabic"
+      line.kind === "arabic" && lineMaps
         ? addLineTatweel(
             line.tokens,
             lineMaps.arabicTokenWidths,
@@ -1467,9 +1400,9 @@ function QuranLines({
     }
     return (
       <div
-        className={`arabic-line ${
-          lineMaps?.fixedArabic ? "fixed-justified" : ""
-        } ${isLastLine ? "last-in-stream" : ""}`}
+        className={`arabic-line arabic-tatweel-justified ${
+          isLastLine ? "last-in-stream" : ""
+        }`}
         key={`arabic-line-${index}`}
       >
         {verseGroups.map((verseGroup, verseIndex) =>

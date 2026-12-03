@@ -701,7 +701,7 @@ button {
   text-align-last: justify;
   white-space: nowrap;
 }
-.arabic-line.last-in-stream:not(.fixed-justified),
+.arabic-line.last-in-stream:not(.arabic-tatweel-justified),
 .translation-line.last-in-stream:not(.translation-extended) {
   text-align-last: auto;
 }
