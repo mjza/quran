@@ -2520,6 +2520,14 @@ function App() {
   }, [reader]);
 
   const goToPage = async (pageNumber) => {
+    if (
+      reader?.page.number === pageNumber &&
+      reader.edition === edition &&
+      reader.translationId === translationId
+    ) {
+      return;
+    }
+
     const now = Date.now();
     if (
       pageNavigationLoadingRef.current ||
@@ -2699,6 +2707,28 @@ function App() {
     setMobilePanel(null);
   };
 
+  const commitPageInput = () => {
+    setIsPageInputFocused(false);
+    if (!reader) {
+      return;
+    }
+
+    const normalizedPageInput = normalizeArabicDigits(pageInput);
+    const pageNumber = Number(normalizedPageInput);
+    if (
+      normalizedPageInput &&
+      Number.isInteger(pageNumber) &&
+      pageNumber >= 1 &&
+      pageNumber <= 604 &&
+      pageNumber !== reader.page.number
+    ) {
+      setPageInput(String(pageNumber));
+      goToPage(pageNumber);
+    } else {
+      setPageInput(String(reader.page.number));
+    }
+  };
+
   const performSearch = async (query, pageNumber) => {
     const normalizedQuery = query.trim();
     setSearchHasSubmitted(true);
@@ -2829,14 +2859,38 @@ function App() {
           >
             ◄
           </button>
-          <button
-            className="mobile-page-number"
-            type="button"
-            onClick={() => openMobileNavigation("page")}
-            aria-label="Choose sura, aya, page, or juz"
-          >
-            {arabicNumber(reader?.page.number || 1)}
-          </button>
+          <div className="mobile-page-selector">
+            <input
+              className="mobile-page-number"
+              type="text"
+              inputMode="numeric"
+              value={
+                isPageInputFocused
+                  ? pageInput
+                  : arabicNumber(normalizeArabicDigits(pageInput))
+              }
+              disabled={isPageNavigationLoading}
+              onFocus={() => setIsPageInputFocused(true)}
+              onChange={(event) => setPageInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  event.currentTarget.blur();
+                }
+              }}
+              onBlur={commitPageInput}
+              aria-label="Page number"
+            />
+            <button
+              className="mobile-page-navigation-toggle"
+              type="button"
+              onClick={() => openMobileNavigation("page")}
+              aria-label="Open page navigation"
+              title="Open page navigation"
+            >
+              ▼
+            </button>
+          </div>
           <button
             type="button"
             onClick={() => changePage(-1)}
@@ -3755,24 +3809,7 @@ function App() {
                               event.currentTarget.blur();
                             }
                           }}
-                          onBlur={() => {
-                            setIsPageInputFocused(false);
-                            const normalizedPageInput =
-                              normalizeArabicDigits(pageInput);
-                            const pageNumber = Number(normalizedPageInput);
-                            if (
-                              normalizedPageInput &&
-                              Number.isInteger(pageNumber) &&
-                              pageNumber >= 1 &&
-                              pageNumber <= 604 &&
-                              pageNumber !== reader.page.number
-                            ) {
-                              setPageInput(String(pageNumber));
-                              goToPage(pageNumber);
-                            } else {
-                              setPageInput(String(reader.page.number));
-                            }
-                          }}
+                          onBlur={commitPageInput}
                           aria-label="Page number"
                         />
                       </label>
