@@ -1614,10 +1614,18 @@ button {
     font-size: 18px;
     line-height: 1.8;
   }
+  .mobile-search-result-aya-reference {
+    color: #71806e;
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
   .mobile-search-result-translation {
     color: #5f665c;
     font-size: 13px;
     line-height: 1.6;
+  }
+  .mobile-search-pagination {
+    margin-top: 12px;
   }
   .quran-page-margin-marker-mobile-only {
     display: grid;

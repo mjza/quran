@@ -2720,7 +2720,7 @@ function App() {
     setIsSearching(true);
     setSearchPage(pageNumber);
     setSearchError("");
-    const pageSize = isDesktopViewport ? SEARCH_PAGE_SIZE : 50;
+    const pageSize = SEARCH_PAGE_SIZE;
     try {
       const response = await requestJson(
         `/api/search?q=${encodeURIComponent(normalizedQuery)}&edition=${edition}&translation=${encodeURIComponent(translationId)}&page=${pageNumber}&pageSize=${pageSize}`,
@@ -3482,7 +3482,7 @@ function App() {
             {searchHasSubmitted && !isSearching && !searchError && (
               <p className="mobile-search-status" role="status">
                 {searchResults.length
-                  ? `${searchResults.length} results (maximum 50)`
+                  ? `${searchTotalResults} results in ${searchTotalAyas} ayas`
                   : "No results found."}
               </p>
             )}
@@ -3514,7 +3514,13 @@ function App() {
                       lang="ar"
                       dir="rtl"
                     >
-                      {result.text}
+                      {renderHighlightedSearchText(result.text, searchQuery)}{" "}
+                      <span className="mobile-search-result-aya-reference ayaNumber">
+                        {`\u200e﴿${
+                          resultSura?.arabicName ||
+                          arabicNumber(result.sura)
+                        }، ${arabicNumber(result.aya)}﴾\u200f`}
+                      </span>
                     </span>
                     {result.translation && (
                       <span
@@ -3522,13 +3528,44 @@ function App() {
                         lang={selectedTranslation?.languageCode || "fa"}
                         dir={selectedTranslation?.direction || "rtl"}
                       >
-                        {result.translation}
+                        {renderHighlightedSearchText(
+                          result.translation,
+                          searchQuery,
+                        )}
                       </span>
                     )}
                   </button>
                 );
               })}
             </div>
+            {!isSearching && !searchError && searchPageCount > 1 && (
+              <nav
+                className="search-results-pagination mobile-search-pagination"
+                aria-label="Search result pages"
+              >
+                <button
+                  type="button"
+                  onClick={() => changeSearchPage(searchPage - 1)}
+                  disabled={searchPage === 1}
+                  aria-label="Previous search results"
+                  title="Previous"
+                >
+                  ◄
+                </button>
+                <span>
+                  Page {searchPage} of {searchPageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => changeSearchPage(searchPage + 1)}
+                  disabled={searchPage === searchPageCount}
+                  aria-label="Next search results"
+                  title="Next"
+                >
+                  ►
+                </button>
+              </nav>
+            )}
           </div>
         </aside>
 
