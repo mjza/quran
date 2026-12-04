@@ -1808,3 +1808,342 @@ button {
     padding: 4px 6px;
   }
 }
+
+.theme-divider {
+  margin: 18px 0 12px;
+}
+.theme-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.theme-control .field-label {
+  margin: 0;
+}
+.theme-switch {
+  min-height: 36px;
+  padding: 4px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #59615a;
+  background: #f7f8f5;
+  border: 1px solid #e4e6df;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.theme-switch:focus-visible {
+  outline: 2px solid #688364;
+  outline-offset: 2px;
+}
+.theme-switch-track {
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  background: #a6ada5;
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+.theme-switch-thumb {
+  width: 14px;
+  height: 14px;
+  display: block;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0003;
+  transition: transform 160ms ease;
+}
+.theme-switch[aria-checked="true"] .theme-switch-track {
+  background: var(--green);
+}
+.theme-switch[aria-checked="true"] .theme-switch-thumb {
+  transform: translateX(12px);
+}
+
+.app-shell[data-theme="dark"] {
+  --green: #83bd9c;
+  --green-dark: #6da986;
+  --green-pale: #293a30;
+  --line: #39413b;
+  --muted: #a2aaa3;
+  --paper: #202520;
+  color: #e4e8e3;
+  color-scheme: dark;
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+.app-shell[data-theme="dark"]::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #171b18 url("/images/pattern_tiny.png") repeat 0 0 / 200px 200px;
+  content: "";
+  filter: brightness(0.75) contrast(1.1) saturate(0.75);
+  pointer-events: none;
+}
+@media (max-width: 1023px) {
+  :root[data-theme="dark"] {
+    background: #171b18;
+  }
+  .app-shell[data-theme="dark"] {
+    background: transparent;
+  }
+  .app-shell[data-theme="dark"]::before {
+    display: none;
+  }
+}
+.app-shell[data-theme="dark"] .topbar {
+  color: #e4e8e3;
+  background: transparent !important;
+  border-color: #39413b;
+}
+.app-shell[data-theme="dark"] .topbar::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: url("/images/header.png") repeat 0 0 / 430px;
+  content: "";
+  filter: brightness(0.75) contrast(1.1) saturate(0.75);
+  pointer-events: none;
+}
+.app-shell[data-theme="dark"] .topbar > * {
+  position: relative;
+  z-index: 1;
+}
+.app-shell[data-theme="dark"] .control-panel {
+  /*background: #202520;*/
+  background: transparent;
+  border-color: #39413b;
+  box-shadow: 0 4px 14px #0003;
+}
+.app-shell[data-theme="dark"] .field-label,
+.app-shell[data-theme="dark"] .check-row,
+.app-shell[data-theme="dark"] .font-size-control div,
+.app-shell[data-theme="dark"] .theme-switch {
+  color: #c4ccc5;
+}
+.app-shell[data-theme="dark"] .control-panel select,
+.app-shell[data-theme="dark"] .location-fields input,
+.app-shell[data-theme="dark"] .sura-search-input,
+.app-shell[data-theme="dark"] .sura-options,
+.app-shell[data-theme="dark"] .audio-speed-popover,
+.app-shell[data-theme="dark"] .audio-volume-popover,
+.app-shell[data-theme="dark"] .audio-overflow-menu {
+  color: #e4e8e3;
+  background-color: #292f2a;
+  border-color: #465047;
+}
+.app-shell[data-theme="dark"] .sura-option,
+.app-shell[data-theme="dark"] .desktop-search-result,
+.app-shell[data-theme="dark"] .mobile-search-result {
+  color: #e4e8e3;
+}
+.app-shell[data-theme="dark"] .sura-option:hover,
+.app-shell[data-theme="dark"] .sura-option.active,
+.app-shell[data-theme="dark"] .desktop-search-result:hover {
+  background: #303831;
+}
+.app-shell[data-theme="dark"] .eyebrow {
+  color: #a7b0a8;
+}
+.app-shell[data-theme="dark"] .go-button {
+  color: #152019;
+}
+.app-shell[data-theme="dark"] .control-divider,
+.app-shell[data-theme="dark"] .translation-end-page {
+  border-color: #39413b;
+}
+.app-shell[data-theme="dark"] .control-divider {
+  background: #39413b;
+}
+.app-shell[data-theme="dark"] .font-size-control button,
+.app-shell[data-theme="dark"] .search-results-pagination button,
+.app-shell[data-theme="dark"] .mobile-navigation-tabs button {
+  color: #c4ccc5;
+  background: #29312b;
+  border-color: #465047;
+}
+.app-shell[data-theme="dark"]
+  .mobile-navigation-tabs
+  button[aria-pressed="true"] {
+  color: #101712;
+  background: var(--green);
+  border-color: var(--green);
+}
+.app-shell[data-theme="dark"] .audio-player {
+  background: #292f2a;
+}
+.app-shell[data-theme="dark"] .audio-control-button,
+.app-shell[data-theme="dark"] .audio-speed-button,
+.app-shell[data-theme="dark"] .audio-overflow-menu a,
+.app-shell[data-theme="dark"] .audio-overflow-mute {
+  color: #d6ddd6;
+}
+.app-shell[data-theme="dark"] .audio-control-button:hover,
+.app-shell[data-theme="dark"] .audio-control-button:focus-visible {
+  background: #39413b;
+}
+.app-shell[data-theme="dark"] .theme-switch {
+  color: #e4e8e3;
+  background: #292f2a;
+  border-color: #465047;
+}
+.app-shell[data-theme="dark"] .quran-page {
+  color: #e6e2d7;
+  background: #20241f;
+  border-color: #3a4039;
+  box-shadow: 0 5px 22px #0004;
+}
+.app-shell[data-theme="dark"] .quran-page-header,
+.app-shell[data-theme="dark"] .quran-page-footer,
+.app-shell[data-theme="dark"] .quran-page-margin-rail {
+  color: #dedfd5;
+  background: #292e28;
+  border-color: #3a4039;
+}
+.app-shell[data-theme="dark"] .quran-page-margin-marker,
+.app-shell[data-theme="dark"] .quran-page-margin-marker-text {
+  color: #d1d5d1;
+}
+.app-shell[data-theme="dark"] .quran-frame {
+  background: #20241f;
+}
+.app-shell[data-theme="dark"] .quran-text {
+  color: #e7e4dc;
+}
+.app-shell[data-theme="dark"] .sura-heading-frame {
+  background: #293a30;
+  border: 1px solid #465c4b;
+  border-radius: 6px;
+}
+.app-shell[data-theme="dark"] .aya:hover,
+.app-shell[data-theme="dark"] .aya.aya-hovered,
+.app-shell[data-theme="dark"] .translation-playing {
+  background: #344b3b;
+}
+.app-shell[data-theme="dark"] .aya.aya-selected {
+  background: #3b503b;
+}
+.app-shell[data-theme="dark"] .internal-sign .ayaNumber {
+  color: #e7e4dc;
+}
+.app-shell[data-theme="dark"] .translation-line,
+.app-shell[data-theme="dark"] .translation-basmala,
+.app-shell[data-theme="dark"] .translation-page-text,
+.app-shell[data-theme="dark"] .translation-end-entry {
+  color: #d6d8d1;
+}
+.app-shell[data-theme="dark"] .quran-page-navigation input,
+.app-shell[data-theme="dark"] .quran-page-footer-content span {
+  color: #e4e8e3;
+}
+.app-shell[data-theme="dark"] .quran-page-navigation button,
+.app-shell[data-theme="dark"] .quran-page-footer button,
+.app-shell[data-theme="dark"] .quran-sura-name strong,
+.app-shell[data-theme="dark"] .quran-juz-name strong {
+  color: #9ac9a9;
+}
+.app-shell[data-theme="dark"] .quran-sura-name small,
+.app-shell[data-theme="dark"] .quran-juz-name small,
+.app-shell[data-theme="dark"] .search-results-query,
+.app-shell[data-theme="dark"] .search-results-message,
+.app-shell[data-theme="dark"] .desktop-search-result-location,
+.app-shell[data-theme="dark"] .desktop-search-result-translation,
+.app-shell[data-theme="dark"] .mobile-search-result-location,
+.app-shell[data-theme="dark"] .mobile-search-result-translation,
+.app-shell[data-theme="dark"] .search-results-pagination {
+  color: #adb7ae;
+}
+.app-shell[data-theme="dark"] .desktop-search-result,
+.app-shell[data-theme="dark"] .search-results-pagination {
+  border-color: #39413b;
+}
+.app-shell[data-theme="dark"] .loading-state {
+  color: #c4ccc5;
+  background: #202520;
+  border-color: #39413b;
+}
+.app-shell[data-theme="dark"] .fixed-translation-box {
+  color: #e4e8e3;
+  background: #293a30;
+  border-color: #465c4b;
+}
+.app-shell[data-theme="dark"] .fixed-translation-heading {
+  border-color: #465c4b;
+}
+.app-shell[data-theme="dark"] .translation-hover-popup {
+  color: #e4e8e3;
+  background: #293a30;
+  border-color: #465c4b;
+}
+.app-shell[data-theme="dark"] .error-banner {
+  color: #f0aaa2;
+  background: #382522;
+  border-color: #63403a;
+}
+.app-shell[data-theme="dark"] .mobile-reader-header {
+  color: #e4e8e3;
+  background: #292e28;
+  border-color: #3a4039;
+}
+.app-shell[data-theme="dark"] .mobile-page-navigation .mobile-page-number {
+  color: #e4e8e3;
+}
+.app-shell[data-theme="dark"] .mobile-bottom-nav {
+  background: #202520;
+  border-color: #39413b;
+}
+.app-shell[data-theme="dark"] .mobile-bottom-nav > button {
+  color: #b6c0b7;
+}
+.app-shell[data-theme="dark"] .mobile-bottom-nav > button.active {
+  color: #a2d0b1;
+  background: #293a30;
+}
+.app-shell[data-theme="dark"] .mobile-bottom-nav > .mobile-bottom-play {
+  color: #152019;
+  border-color: #202520;
+}
+.app-shell[data-theme="dark"]
+  .mobile-bottom-nav
+  > .mobile-bottom-play.has-progress {
+  color: #83bd9c;
+  background: #202520;
+}
+.app-shell[data-theme="dark"] .reader-footer {
+  color: #a2aaa3;
+  background: #202520;
+  border-color: #39413b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch-track,
+  .theme-switch-thumb {
+    transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-shell[data-theme="dark"] .quran-page,
+  .app-shell[data-theme="dark"] .quran-page-margin-rail,
+  .app-shell[data-theme="dark"] .quran-frame {
+    background: transparent;
+  }
+  .app-shell[data-theme="dark"] .quran-page {
+    box-shadow: none;
+  }
+  .app-shell[data-theme="dark"] .quran-frame::before {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-shell[data-theme="dark"] .control-panel {
+    background: #202520;
+  }
+}

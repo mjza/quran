@@ -2027,6 +2027,7 @@ function App() {
   const [mobilePanel, setMobilePanel] = useState(null);
   const [mobileNavigationMode, setMobileNavigationMode] = useState("sura");
   const [mobileReaderView, setMobileReaderView] = useState("quran");
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [mobilePageError, setMobilePageError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -2075,6 +2076,12 @@ function App() {
     window.addEventListener("resize", updateViewport);
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = isDarkMode ? "dark" : "light";
+    return () => root.removeAttribute("data-theme");
+  }, [isDarkMode]);
 
   const selectedTranslation = translations.find(
     (item) => item.id === translationId,
@@ -2817,7 +2824,7 @@ function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={isDarkMode ? "dark" : "light"}>
       <header className="topbar">
         <a
           className="brand"
@@ -3620,6 +3627,27 @@ function App() {
                 </button>
               </nav>
             )}
+          </div>
+          <div className="control-divider theme-divider" />
+          <div className="theme-control">
+            <span className="field-label" id="theme-switch-label">
+              Appearance
+            </span>
+            <button
+              className="theme-switch"
+              type="button"
+              role="switch"
+              aria-checked={isDarkMode}
+              aria-labelledby="theme-switch-label theme-switch-value"
+              onClick={() => setIsDarkMode((darkMode) => !darkMode)}
+            >
+              <span className="theme-switch-track" aria-hidden="true">
+                <span className="theme-switch-thumb" />
+              </span>
+              <span id="theme-switch-value">
+                {isDarkMode ? "Dark mode" : "Light mode"}
+              </span>
+            </button>
           </div>
         </aside>
 
