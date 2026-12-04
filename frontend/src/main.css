@@ -1820,6 +1820,21 @@ button {
 }
 .theme-control .field-label {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-mode-icon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 18px;
+}
+.theme-mode-icon svg {
+  width: 18px;
+  height: 18px;
 }
 .theme-switch {
   min-height: 36px;

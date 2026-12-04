@@ -3145,7 +3145,7 @@ function App() {
 
           <div className="control-settings">
             <div className="control-divider" />
-            <span className="eyebrow">TEXT & DISPLAY</span>
+            <span className="eyebrow">TEXT</span>
             <label className="field-label" htmlFor="edition-select">
               Arabic text
             </label>
@@ -3494,6 +3494,49 @@ function App() {
                 Your browser does not support audio playback.
               </audio>
             </div>
+            <div className="control-divider" />
+            <span className="eyebrow">DISPLAY</span>
+            <div className="theme-control">
+              <span className="field-label" id="theme-switch-label">
+                Appearance:{" "}
+                <span id="theme-switch-value">
+                  {isDarkMode ? "Dark mode" : "Light mode"}
+                </span>
+              </span>
+              <button
+                className="theme-switch"
+                type="button"
+                role="switch"
+                aria-checked={isDarkMode}
+                aria-label={isDarkMode ? "Dark mode" : "Light mode"}
+                onClick={() => setIsDarkMode((darkMode) => !darkMode)}
+              >
+                <span className="theme-switch-track" aria-hidden="true">
+                  <span className="theme-switch-thumb" />
+                </span>
+                <span className="theme-mode-icon" aria-hidden="true">
+                  {isDarkMode ? (
+                    <svg viewBox="0 0 24 24">
+                      <path
+                        d="M20 15.1A8.5 8.5 0 0 1 8.9 4a8.5 8.5 0 1 0 11.1 11.1Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="4" fill="currentColor" />
+                      <path
+                        d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeWidth="1.8"
+                      />
+                    </svg>
+                  )}
+                </span>
+              </button>
+            </div>
             {error && (
               <>
                 <div className="control-divider" />
@@ -3578,8 +3621,7 @@ function App() {
                       {renderHighlightedSearchText(result.text, searchQuery)}{" "}
                       <span className="mobile-search-result-aya-reference ayaNumber">
                         {`\u200e﴿${
-                          resultSura?.arabicName ||
-                          arabicNumber(result.sura)
+                          resultSura?.arabicName || arabicNumber(result.sura)
                         }، ${arabicNumber(result.aya)}﴾\u200f`}
                       </span>
                     </span>
@@ -3627,27 +3669,6 @@ function App() {
                 </button>
               </nav>
             )}
-          </div>
-          <div className="control-divider theme-divider" />
-          <div className="theme-control">
-            <span className="field-label" id="theme-switch-label">
-              Appearance
-            </span>
-            <button
-              className="theme-switch"
-              type="button"
-              role="switch"
-              aria-checked={isDarkMode}
-              aria-labelledby="theme-switch-label theme-switch-value"
-              onClick={() => setIsDarkMode((darkMode) => !darkMode)}
-            >
-              <span className="theme-switch-track" aria-hidden="true">
-                <span className="theme-switch-thumb" />
-              </span>
-              <span id="theme-switch-value">
-                {isDarkMode ? "Dark mode" : "Light mode"}
-              </span>
-            </button>
           </div>
         </aside>
 
