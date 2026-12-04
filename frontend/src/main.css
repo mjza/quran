@@ -1915,6 +1915,13 @@ button {
   position: relative;
   z-index: 1;
 }
+.app-shell[data-theme="dark"] .brand-mark {
+  background-color: #e9f1eb;
+}
+.app-shell[data-theme="dark"] .brand small,
+.app-shell[data-theme="dark"] .topbar-meta small {
+  color: #e0e5e0;
+}
 .app-shell[data-theme="dark"] .control-panel {
   /*background: #202520;*/
   background: transparent;
