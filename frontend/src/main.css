@@ -53,7 +53,7 @@ button {
   align-items: center;
   justify-content: space-between;
   background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid transparent;
   background: url(/images/header.png) !important;
   background-size: 430px !important;
   padding: 80px 200px 20px;
@@ -1900,7 +1900,6 @@ button {
 .app-shell[data-theme="dark"] .topbar {
   color: #e4e8e3;
   background: transparent !important;
-  border-color: #39413b;
 }
 .app-shell[data-theme="dark"] .topbar::before {
   position: absolute;
