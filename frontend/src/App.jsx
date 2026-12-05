@@ -2041,6 +2041,7 @@ function App() {
   const showTranslationOnHover = translationDisplay === "hover";
   const showTranslationAtEnd = translationDisplay === "end";
   const showFixedTranslation = translationDisplay === "fixed";
+  const showTranslationOnEntirePage = translationDisplay === "page";
   const [showSigns, setShowSigns] = useState(true);
   const [playTranslation, setPlayTranslation] = useState(false);
   const [fontScale, setFontScale] = useState(1);
@@ -2076,6 +2077,19 @@ function App() {
     window.addEventListener("resize", updateViewport);
     return () => window.removeEventListener("resize", updateViewport);
   }, []);
+
+  useLayoutEffect(() => {
+    if (isDesktopViewport) {
+      setMobileReaderView("quran");
+    } else if (
+      translationDisplay === "hover" ||
+      translationDisplay === "fixed"
+    ) {
+      setTranslationDisplay("none");
+    } else if (showTranslationOnEntirePage) {
+      setMobileReaderView("translation");
+    }
+  }, [isDesktopViewport, showTranslationOnEntirePage, translationDisplay]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -3247,6 +3261,16 @@ function App() {
                 />
                 <span>Show translation at end of page</span>
               </label>
+              <label className="check-row translation-display-option">
+                <input
+                  type="radio"
+                  name="translation-display"
+                  value="page"
+                  checked={showTranslationOnEntirePage}
+                  onChange={() => setTranslationDisplay("page")}
+                />
+                <span>Show translation on entire page</span>
+              </label>
             </fieldset>
 
             <div className="font-size-control">
@@ -3900,7 +3924,9 @@ function App() {
                       aria-hidden="true"
                     />
                     <div className="quran-frame quran-frame-middle">
-                      {mobileReaderView === "translation" ? (
+                      {showTranslationOnEntirePage ||
+                      (!isDesktopViewport &&
+                        mobileReaderView === "translation") ? (
                         <TranslationPage
                           verses={reader.verses}
                           translation={selectedTranslation}
@@ -3973,7 +3999,7 @@ function App() {
                 </div>
               </div>
             )}
-          {showFixedTranslation && (
+          {showFixedTranslation && isDesktopViewport && (
             <FixedTranslationBox
               containerRef={readerColumnRef}
               location={location}

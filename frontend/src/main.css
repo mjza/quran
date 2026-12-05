@@ -1767,11 +1767,7 @@ button {
     height: 24px;
   }
   .fixed-translation-box {
-    position: fixed;
-    z-index: 38;
-    top: 64px;
-    bottom: calc(72px + env(safe-area-inset-bottom));
-    overflow-y: auto;
+    display: none;
   }
 }
 @media (min-width: 1024px) {
