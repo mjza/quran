@@ -9,6 +9,15 @@ import {
 } from "react";
 import { formatQuranText } from "./quranText.js";
 import { findSearchTextMatches } from "./searchText.js";
+import { COUNTRY_FLAG_ASSETS } from "./flagAssets.js";
+import {
+  getLanguageFlagCode,
+  getLanguageLabel,
+  hasUiTranslation,
+  isRtlLanguage,
+  TRANSLATION_LANGUAGES,
+  translateUi,
+} from "./i18n.js";
 
 const EDITIONS = [
   ["quran_text_uthmani", "Uthmani"],
@@ -46,6 +55,7 @@ function sliderPositionToPlaybackRate(position) {
 function AudioSpeedControl({
   playbackRate,
   onPlaybackRateChange,
+  t,
   className = "",
 }) {
   const controlRef = useRef(null);
@@ -89,24 +99,24 @@ function AudioSpeedControl({
     >
       <summary
         className="audio-control-button audio-speed-button"
-        aria-label={`Playback speed, ${rateLabel}`}
-        title="Playback speed"
+        aria-label={`${t("Playback speed")}, ${rateLabel}`}
+        title={t("Playback speed")}
       >
         {rateLabel}
       </summary>
       <div className="audio-volume-popover audio-speed-popover">
         <div className="audio-slider-heading">
           <div className="audio-volume-label">
-            <span>Speed</span>
+            <span>{t("Speed")}</span>
             <output>{rateLabel}</output>
           </div>
           <button
             className="audio-slider-reset"
             type="button"
-            aria-label="Reset playback speed to 1.00×"
+            aria-label={t("Reset playback speed to 1.00×")}
             onClick={() => onPlaybackRateChange(1)}
           >
-            Reset
+            {t("Reset")}
           </button>
         </div>
         <div className="audio-speed-picker">
@@ -122,11 +132,11 @@ function AudioSpeedControl({
             max="100"
             step="0.1"
             value={playbackRateToSliderPosition(playbackRate)}
-            aria-label="Playback speed"
+            aria-label={t("Playback speed")}
             aria-valuemin="0.25"
             aria-valuemax="2"
             aria-valuenow={playbackRate}
-            aria-valuetext={`${rateLabel} speed`}
+            aria-valuetext={`${rateLabel} ${t("speed")}`}
             onChange={(event) =>
               onPlaybackRateChange(
                 sliderPositionToPlaybackRate(Number(event.target.value)),
@@ -137,6 +147,221 @@ function AudioSpeedControl({
         </div>
       </div>
     </details>
+  );
+}
+
+function FlagSelect({
+  id,
+  value,
+  options,
+  onChange,
+  label,
+  searchPlaceholder,
+  emptyMessage,
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const containerRef = useRef(null);
+  const triggerRef = useRef(null);
+  const searchRef = useRef(null);
+  const optionRefs = useRef([]);
+  const selectedOption = options.find((option) => option.value === value);
+  const filteredOptions = options.filter((option) =>
+    option.searchText.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  );
+  const listboxId = `${id}-listbox`;
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const closeOnOutsideClick = (event) => {
+      if (!containerRef.current?.contains(event.target)) {
+        setIsOpen(false);
+        setQuery("");
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    searchRef.current?.focus();
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [isOpen]);
+
+  const closeMenu = () => {
+    setIsOpen(false);
+    setQuery("");
+    triggerRef.current?.focus();
+  };
+
+  const selectOption = (option) => {
+    if (!option || option.disabled) {
+      return;
+    }
+    onChange(option.value);
+    closeMenu();
+  };
+
+  const focusOption = (index) => {
+    if (!filteredOptions.length) {
+      return;
+    }
+    const direction = index >= activeIndex ? 1 : -1;
+    let nextIndex = Math.max(0, Math.min(index, filteredOptions.length - 1));
+    while (filteredOptions[nextIndex]?.disabled) {
+      nextIndex += direction;
+      if (nextIndex < 0 || nextIndex >= filteredOptions.length) {
+        return;
+      }
+    }
+    setActiveIndex(nextIndex);
+    optionRefs.current[nextIndex]?.focus();
+  };
+
+  const handleTriggerKeyDown = (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const selectedIndex = filteredOptions.findIndex(
+        (option) => option.value === value,
+      );
+      setActiveIndex(Math.max(0, selectedIndex));
+      setIsOpen(true);
+    }
+  };
+
+  return (
+    <div
+      className="flag-select"
+      ref={containerRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+          setQuery("");
+        }
+      }}
+    >
+      <button
+        className="flag-select-trigger"
+        id={id}
+        ref={triggerRef}
+        type="button"
+        role="combobox"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={listboxId}
+        onClick={() => setIsOpen((open) => !open)}
+        onKeyDown={handleTriggerKeyDown}
+      >
+        {selectedOption?.flagCode && COUNTRY_FLAG_ASSETS[selectedOption.flagCode] && (
+          <img
+            className="flag-select-flag"
+            src={COUNTRY_FLAG_ASSETS[selectedOption.flagCode]}
+            alt=""
+          />
+        )}
+        <span className="flag-select-value">
+          {selectedOption?.label || value}
+        </span>
+        {selectedOption?.suffix && (
+          <span className="flag-select-suffix" aria-hidden="true">
+            {selectedOption.suffix}
+          </span>
+        )}
+        <span className="flag-select-chevron" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+      {isOpen && (
+        <div className="flag-select-menu">
+          <input
+            className="flag-select-search"
+            ref={searchRef}
+            type="search"
+            value={query}
+            aria-label={searchPlaceholder}
+            placeholder={searchPlaceholder}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                closeMenu();
+              } else if (event.key === "ArrowDown") {
+                event.preventDefault();
+                focusOption(0);
+              } else if (event.key === "Enter" && filteredOptions.length) {
+                event.preventDefault();
+                selectOption(filteredOptions.find((option) => !option.disabled));
+              }
+            }}
+          />
+          <div
+            className="flag-select-options"
+            id={listboxId}
+            role="listbox"
+            aria-label={label}
+          >
+            {filteredOptions.length ? (
+              filteredOptions.map((option, index) => (
+                <button
+                  className={`flag-select-option${
+                    option.value === value ? " selected" : ""
+                  }${option.popular ? " popular-translation" : ""}`}
+                  key={option.value}
+                  ref={(element) => {
+                    optionRefs.current[index] = element;
+                  }}
+                  type="button"
+                  disabled={option.disabled}
+                  role="option"
+                  aria-selected={option.value === value}
+                  tabIndex={index === activeIndex ? 0 : -1}
+                  onClick={() => selectOption(option)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      focusOption(index + 1);
+                    } else if (event.key === "ArrowUp") {
+                      event.preventDefault();
+                      if (index === 0) {
+                        searchRef.current?.focus();
+                      } else {
+                        focusOption(index - 1);
+                      }
+                    } else if (event.key === "Escape") {
+                      event.preventDefault();
+                      closeMenu();
+                    }
+                  }}
+                >
+                  {option.flagCode && COUNTRY_FLAG_ASSETS[option.flagCode] && (
+                    <img
+                      className="flag-select-flag"
+                      src={COUNTRY_FLAG_ASSETS[option.flagCode]}
+                      alt=""
+                    />
+                  )}
+                  <span className="flag-select-option-label">{option.label}</span>
+                  {option.suffix && (
+                    <span className="flag-select-suffix" aria-hidden="true">
+                      {option.suffix}
+                    </span>
+                  )}
+                </button>
+              ))
+            ) : (
+              <div className="flag-select-empty" role="status">
+                {emptyMessage}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -1679,7 +1904,7 @@ async function requestJson(url, signal) {
   return body;
 }
 
-function SearchableSuraSelect({ suras, selectedSura, onChange }) {
+function SearchableSuraSelect({ suras, selectedSura, onChange, t }) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -1744,7 +1969,7 @@ function SearchableSuraSelect({ suras, selectedSura, onChange }) {
             ? `sura-option-${filteredSuras[activeIndex].number}`
             : undefined
         }
-        placeholder={selectedSura?.name || "Search suras"}
+        placeholder={selectedSura?.name || t("Search suras")}
         value={isOpen ? query : selectedSura?.name || ""}
         onFocus={() => {
           setIsOpen(true);
@@ -1781,7 +2006,7 @@ function SearchableSuraSelect({ suras, selectedSura, onChange }) {
             ))
           ) : (
             <div className="sura-no-results" role="status">
-              No suras found
+              {t("No suras found")}
             </div>
           )}
         </div>
@@ -1893,6 +2118,7 @@ function FixedTranslationBox({
   translation,
   verse,
   onClose,
+  t,
 }) {
   const [position, setPosition] = useState(null);
 
@@ -1983,7 +2209,7 @@ function FixedTranslationBox({
         "--translation-font-family":
           translation?.fontList.join(", ") || '"Segoe UI", Tahoma, sans-serif',
       }}
-      aria-label="Fixed translation"
+      aria-label={t("Fixed translation")}
       aria-live="polite"
     >
       <div className="fixed-translation-heading">
@@ -1994,7 +2220,7 @@ function FixedTranslationBox({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close fixed translation box"
+          aria-label={t("Close fixed translation box")}
         >
           ×
         </button>
@@ -2007,6 +2233,8 @@ function FixedTranslationBox({
 const SEARCH_PAGE_SIZE = 20;
 
 function App() {
+  const [uiLanguage, setUiLanguage] = useState("en");
+  const t = (text) => translateUi(uiLanguage, text);
   const [location, setLocation] = useState(readHash);
   const [isNarrowMobileViewport, setIsNarrowMobileViewport] = useState(
     () => window.innerWidth < 600,
@@ -2858,12 +3086,16 @@ function App() {
   };
 
   return (
-    <div className="app-shell" data-theme={isDarkMode ? "dark" : "light"}>
-      <header className="topbar">
+    <div
+      className="app-shell"
+      data-theme={isDarkMode ? "dark" : "light"}
+      lang={uiLanguage}
+    >
+      <header className="topbar" dir={isRtlLanguage(uiLanguage) ? "rtl" : "ltr"}>
         <a
           className="brand"
           href="#1:1"
-          aria-label="Almubin home"
+          aria-label={t("Almubin home")}
           onClick={(event) => {
             event.preventDefault();
             navigate(1, 1);
@@ -2872,13 +3104,13 @@ function App() {
           <span className="brand-mark" aria-hidden="true"></span>
           <span>
             <strong>Al-Mubin</strong>
-            <small>Recite & Listen to Quran ۞</small>
+            <small>{t("Recite & Listen to Quran")} ۞</small>
           </span>
         </a>
         <div className="topbar-meta">
           <span>
             <strong>۞ تِلْكَ ءَايَٰتُ ٱلْكِتَٰبِ ٱلْمُبِينِ ۞</strong>
-            <small>۞ These are the verses of the clear Quran. ۞</small>
+            <small>۞ {t("These are the verses of the clear Quran.")} ۞</small>
           </span>
         </div>
       </header>
@@ -2896,7 +3128,8 @@ function App() {
             type="button"
             onClick={() => changePage(1)}
             disabled={isPageNavigationLoading || reader?.page.number === 604}
-            aria-label="Next page"
+            aria-label={t("Next page")}
+            title={t("Next page")}
           >
             ◄
           </button>
@@ -2920,14 +3153,14 @@ function App() {
                 }
               }}
               onBlur={commitPageInput}
-              aria-label="Page number"
+              aria-label={t("Page number")}
             />
             <button
               className="mobile-page-navigation-toggle"
               type="button"
               onClick={() => openMobileNavigation("page")}
-              aria-label="Open page navigation"
-              title="Open page navigation"
+              aria-label={t("Open page navigation")}
+              title={t("Open page navigation")}
             >
               ▼
             </button>
@@ -2936,7 +3169,8 @@ function App() {
             type="button"
             onClick={() => changePage(-1)}
             disabled={isPageNavigationLoading || reader?.page.number === 1}
-            aria-label="Previous page"
+            aria-label={t("Previous page")}
+            title={t("Previous page")}
           >
             ►
           </button>
@@ -2960,7 +3194,8 @@ function App() {
           className={`control-panel${
             mobilePanel ? ` mobile-panel-open mobile-panel-${mobilePanel}` : ""
           }`}
-          aria-label="Reader controls"
+          aria-label={t("Reader controls")}
+          dir={isRtlLanguage(uiLanguage) ? "rtl" : "ltr"}
         >
           <form
             className="desktop-search-form"
@@ -2968,7 +3203,7 @@ function App() {
             onSubmit={searchQuran}
           >
             <label className="field-label" htmlFor="desktop-search-input">
-              Search Quran and selected translation
+              {t("Search Quran and selected translation")}
             </label>
             <div className="location-fields desktop-search-fields">
               <input
@@ -2976,14 +3211,14 @@ function App() {
                 type="search"
                 value={searchQuery}
                 onChange={(event) => updateSearchQuery(event.target.value)}
-                placeholder="Search a word or phrase"
+                placeholder={t("Search a word or phrase")}
               />
               <button
                 className="go-button desktop-search-button"
                 type="submit"
                 disabled={isSearching}
-                aria-label="Search"
-                title="Search"
+                aria-label={t("Search")}
+                title={t("Search")}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle
@@ -3014,12 +3249,12 @@ function App() {
               setSearchError("");
             }}
           >
-            {"<"} Back to Quran Page
+            {"<"} {t("Back to Quran Page")}
           </button>
           <div className="control-divider desktop-search-divider" />
           <div className="control-navigation">
             <div className="panel-heading">
-              <span className="eyebrow">READING POSITION</span>
+              <span className="eyebrow">{t("READING POSITION")}</span>
               <span className="position-badge">
                 {location.sura}:{location.aya}
               </span>
@@ -3027,13 +3262,13 @@ function App() {
 
             <div
               className="mobile-navigation-tabs"
-              aria-label="Navigation type"
+              aria-label={t("Navigation type")}
             >
               {[
-                ["sura", "Sura"],
-                ["aya", "Aya"],
-                ["page", "Page"],
-                ["juz", "Juz"],
+                ["sura", t("Sura")],
+                ["aya", t("Aya")],
+                ["page", t("Page")],
+                ["juz", t("Juz")],
               ].map(([mode, label]) => (
                 <button
                   type="button"
@@ -3055,7 +3290,7 @@ function App() {
             >
               <div className="location-form" data-navigation-mode="juz">
                 <label className="field-label" htmlFor="juz-select">
-                  Juz
+                  {t("Juz")}
                 </label>
                 <select
                   id="juz-select"
@@ -3067,7 +3302,7 @@ function App() {
                 >
                   {juzStarts.map((juz) => (
                     <option key={juz.number} value={juz.number}>
-                      Juz {juz.number}
+                      {t("Juz")} {juz.number}
                     </option>
                   ))}
                 </select>
@@ -3075,7 +3310,7 @@ function App() {
 
               <div className="location-form" data-navigation-mode="juz">
                 <label className="field-label" htmlFor="hezb-select">
-                  Hezb
+                  {t("Hezb")}
                 </label>
                 <select
                   id="hezb-select"
@@ -3098,11 +3333,12 @@ function App() {
 
               <div className="location-form" data-navigation-mode="sura">
                 <label className="field-label" htmlFor="sura-select">
-                  Sura
+                  {t("Sura")}
                 </label>
                 <SearchableSuraSelect
                   suras={suras}
                   selectedSura={currentSura}
+                  t={t}
                   onChange={(sura) => {
                     navigate(sura, 1);
                     setMobilePanel(null);
@@ -3117,7 +3353,7 @@ function App() {
                 onSubmit={submitLocation}
               >
                 <label className="field-label" htmlFor="sura-input">
-                  Go to aya
+                  {t("Go to aya")}
                 </label>
                 <div className="location-fields">
                   <input
@@ -3127,7 +3363,7 @@ function App() {
                     min="1"
                     max="114"
                     defaultValue={location.sura}
-                    aria-label="Sura number"
+                    aria-label={t("Sura number")}
                   />
                   <span>:</span>
                   <input
@@ -3136,10 +3372,10 @@ function App() {
                     min="1"
                     max={currentSura?.ayaCount}
                     defaultValue={location.aya}
-                    aria-label="Aya number"
+                    aria-label={t("Aya number")}
                   />
                   <button className="go-button" type="submit">
-                    Go
+                    {t("Go")}
                   </button>
                 </div>
               </form>
@@ -3150,7 +3386,7 @@ function App() {
                 onSubmit={submitMobilePage}
               >
                 <label className="field-label" htmlFor="mobile-page-input">
-                  Page
+                  {t("Page")}
                 </label>
                 <div className="location-fields">
                   <input
@@ -3162,15 +3398,15 @@ function App() {
                       setPageInput(event.target.value);
                       setMobilePageError("");
                     }}
-                    aria-label="Page number"
+                    aria-label={t("Page number")}
                   />
                   <button className="go-button" type="submit">
-                    Go
+                    {t("Go")}
                   </button>
                 </div>
                 {mobilePageError && (
                   <div className="navigation-error" role="alert">
-                    {mobilePageError}
+                    {t(mobilePageError)}
                   </div>
                 )}
               </form>
@@ -3179,9 +3415,9 @@ function App() {
 
           <div className="control-settings">
             <div className="control-divider" />
-            <span className="eyebrow">TEXT</span>
+            <span className="eyebrow">{t("TEXT")}</span>
             <label className="field-label" htmlFor="edition-select">
-              Arabic text
+              {t("Arabic text")}
             </label>
             <select
               id="edition-select"
@@ -3200,34 +3436,35 @@ function App() {
                 checked={showSigns}
                 onChange={(event) => setShowSigns(event.target.checked)}
               />
-              <span>Show recitation signs</span>
+              <span>{t("Show recitation signs")}</span>
             </label>
 
             <label className="field-label" htmlFor="translation-select">
-              Translation
+              {t("Translation")}
             </label>
-            <select
+            <FlagSelect
               id="translation-select"
               value={translationId}
-              onChange={(event) => {
-                setTranslationId(event.target.value);
+              label={t("Translation")}
+              searchPlaceholder={t("Search")}
+              emptyMessage={t("No results found.")}
+              options={availableTranslations.map((item) => ({
+                value: item.id,
+                label: `${getLanguageLabel(item.languageCode, item.languageName)}: ${item.name}`,
+                searchText: `${getLanguageLabel(item.languageCode, item.languageName)} ${item.languageName} ${item.name}`,
+                flagCode: getLanguageFlagCode(item.languageCode),
+                suffix: item.hasAudio ? "♫" : "",
+                popular: item.popular,
+              }))}
+              onChange={(nextTranslationId) => {
+                setTranslationId(nextTranslationId);
                 setIsPlaying(false);
                 setAudioTrack("recitation");
                 setPlayTranslation(false);
               }}
-            >
-              {availableTranslations.map((item) => (
-                <option
-                  key={item.id}
-                  value={item.id}
-                  className={item.popular ? "popular-translation" : undefined}
-                >
-                  {item.languageName}: {item.name} {item.hasAudio ? "♫" : ""}
-                </option>
-              ))}
-            </select>
+            />
             <fieldset className="translation-display-group">
-              <legend className="field-label">Translation display</legend>
+              <legend className="field-label">{t("Translation display")}</legend>
               <label className="check-row translation-display-option">
                 <input
                   type="radio"
@@ -3236,7 +3473,7 @@ function App() {
                   checked={translationDisplay === "none"}
                   onChange={() => setTranslationDisplay("none")}
                 />
-                <span>Hide translation</span>
+                <span>{t("Hide translation")}</span>
               </label>
               <label className="check-row translation-display-option">
                 <input
@@ -3246,7 +3483,7 @@ function App() {
                   checked={showTranslation}
                   onChange={() => setTranslationDisplay("inline")}
                 />
-                <span>Show inline translation</span>
+                <span>{t("Show inline translation")}</span>
               </label>
               <label className="check-row translation-display-option mobile-translation-option-hidden">
                 <input
@@ -3256,7 +3493,7 @@ function App() {
                   checked={showFixedTranslation}
                   onChange={() => setTranslationDisplay("fixed")}
                 />
-                <span>Show fixed translation box</span>
+                <span>{t("Show fixed translation box")}</span>
               </label>
               <label className="check-row translation-display-option mobile-translation-option-hidden">
                 <input
@@ -3266,7 +3503,7 @@ function App() {
                   checked={showTranslationOnHover}
                   onChange={() => setTranslationDisplay("hover")}
                 />
-                <span>Show translation on verse hover</span>
+                <span>{t("Show translation on verse hover")}</span>
               </label>
               <label className="check-row translation-display-option">
                 <input
@@ -3276,7 +3513,7 @@ function App() {
                   checked={showTranslationAtEnd}
                   onChange={() => setTranslationDisplay("end")}
                 />
-                <span>Show translation at end of page</span>
+                <span>{t("Show translation at end of page")}</span>
               </label>
               <label className="check-row translation-display-option mobile-translation-option-hidden">
                 <input
@@ -3286,16 +3523,16 @@ function App() {
                   checked={showTranslationOnEntirePage}
                   onChange={() => setTranslationDisplay("page")}
                 />
-                <span>Show translation on entire page</span>
+                <span>{t("Show translation on entire page")}</span>
               </label>
             </fieldset>
 
             <div className="font-size-control">
-              <span className="field-label">Text size</span>
+              <span className="field-label">{t("Text size")}</span>
               <div>
                 <button
                   type="button"
-                  aria-label="Decrease text size"
+                  aria-label={t("Decrease text size")}
                   onClick={() =>
                     setFontScale((size) => Math.max(0.8, size - 0.1))
                   }
@@ -3305,7 +3542,7 @@ function App() {
                 <span>{Math.round(fontScale * 100)}%</span>
                 <button
                   type="button"
-                  aria-label="Increase text size"
+                  aria-label={t("Increase text size")}
                   onClick={() =>
                     setFontScale((size) => Math.min(1.5, size + 0.1))
                   }
@@ -3316,9 +3553,9 @@ function App() {
             </div>
 
             <div className="control-divider" />
-            <span className="eyebrow">RECITATION</span>
+            <span className="eyebrow">{t("RECITATION")}</span>
             <label className="field-label" htmlFor="reciter-select">
-              Reciter
+              {t("Reciter")}
             </label>
             <select
               id="reciter-select"
@@ -3345,16 +3582,15 @@ function App() {
                 }}
               />
               <span>
-                Play {selectedTranslation?.languageName || "translation"} audio
-                after each aya
+                {t("Play translation audio after each aya")}
               </span>
             </label>
             <div className="audio-player">
               <button
                 className="audio-control-button"
                 type="button"
-                aria-label={isPlaying ? "Pause audio" : "Play audio"}
-                title={isPlaying ? "Pause" : "Play"}
+                aria-label={t(isPlaying ? "Pause audio" : "Play audio")}
+                title={t(isPlaying ? "Pause" : "Play")}
                 onClick={toggleAudioPlayback}
               >
                 {isPlaying ? (
@@ -3374,7 +3610,7 @@ function App() {
                 max={audioDuration || 0}
                 step="0.1"
                 value={Math.min(audioProgress, audioDuration)}
-                aria-label="Audio progress"
+                aria-label={t("Audio progress")}
                 disabled={!audioDuration}
                 style={{
                   "--audio-progress": `${
@@ -3397,7 +3633,7 @@ function App() {
                       ? "muted"
                       : `${Math.round(audioVolume * 100)} percent`
                   }`}
-                  title="Volume"
+                  title={t("Volume")}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor" />
@@ -3421,16 +3657,16 @@ function App() {
                 <div className="audio-volume-popover">
                   <div className="audio-slider-heading">
                     <div className="audio-volume-label">
-                      <span>Volume</span>
+                      <span>{t("Volume")}</span>
                       <output>{Math.round(audioVolume * 100)}%</output>
                     </div>
                     <button
                       className="audio-slider-reset"
                       type="button"
-                      aria-label="Reset volume to 100 percent"
+                      aria-label={t("Reset volume to 100 percent")}
                       onClick={() => changeAudioVolume(1)}
                     >
-                      Reset
+                      {t("Reset")}
                     </button>
                   </div>
                   <input
@@ -3440,7 +3676,7 @@ function App() {
                     max="1"
                     step="0.01"
                     value={audioVolume}
-                    aria-label="Volume"
+                    aria-label={t("Volume")}
                     onChange={(event) => changeAudioVolume(event.target.value)}
                   />
                 </div>
@@ -3449,13 +3685,14 @@ function App() {
                 className="audio-speed-control-inline"
                 playbackRate={playbackRate}
                 onPlaybackRateChange={setPlaybackRate}
+                t={t}
               />
               <a
                 className="audio-control-button audio-download"
                 href={currentAudioUrl}
                 download={currentAudioFileName}
-                aria-label="Download audio"
-                title="Download audio"
+                aria-label={t("Download audio")}
+                title={t("Download audio")}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -3471,8 +3708,8 @@ function App() {
               <details className="audio-overflow">
                 <summary
                   className="audio-control-button"
-                  aria-label="More audio options"
-                  title="More audio options"
+                  aria-label={t("More audio options")}
+                  title={t("More audio options")}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="5" r="1.7" fill="currentColor" />
@@ -3485,13 +3722,14 @@ function App() {
                     className="audio-speed-control-overflow"
                     playbackRate={playbackRate}
                     onPlaybackRateChange={setPlaybackRate}
+                    t={t}
                   />
                   <a
                     href={currentAudioUrl}
                     download={currentAudioFileName}
                     className="audio-overflow-download"
                   >
-                    Download audio
+                    {t("Download audio")}
                   </a>
                   <button
                     className="audio-overflow-mute"
@@ -3499,7 +3737,7 @@ function App() {
                     aria-pressed={isAudioMuted}
                     onClick={toggleAudioMute}
                   >
-                    {isAudioMuted ? "Unmute audio" : "Mute audio"}
+                    {t(isAudioMuted ? "Unmute audio" : "Mute audio")}
                   </button>
                 </div>
               </details>
@@ -3527,21 +3765,21 @@ function App() {
                   setIsPlaying(false);
                   setError(
                     audioTrack === "translation"
-                      ? "Translation audio is not available for this aya."
-                      : "This aya audio file is not available in the selected local recitation.",
+                      ? t("Translation audio is not available for this aya.")
+                      : t("This aya audio file is not available in the selected local recitation."),
                   );
                 }}
               >
-                Your browser does not support audio playback.
+                {t("Your browser does not support audio playback.")}
               </audio>
             </div>
             <div className="control-divider" />
-            <span className="eyebrow">DISPLAY</span>
+            <span className="eyebrow">{t("DISPLAY")}</span>
             <div className="theme-control">
               <span className="field-label" id="theme-switch-label">
-                Appearance:{" "}
+                {t("Appearance")}:{" "}
                 <span id="theme-switch-value">
-                  {isDarkMode ? "Dark mode" : "Light mode"}
+                  {t(isDarkMode ? "Dark mode" : "Light mode")}
                 </span>
               </span>
               <button
@@ -3549,7 +3787,7 @@ function App() {
                 type="button"
                 role="switch"
                 aria-checked={isDarkMode}
-                aria-label={isDarkMode ? "Dark mode" : "Light mode"}
+                aria-label={t(isDarkMode ? "Dark mode" : "Light mode")}
                 onClick={() => setIsDarkMode((darkMode) => !darkMode)}
               >
                 <span className="theme-mode-icon" aria-hidden="true">
@@ -3577,11 +3815,31 @@ function App() {
                 </span>
               </button>
             </div>
+            <label className="field-label" htmlFor="interface-language-select">
+              {t("Interface language")}
+            </label>
+            <FlagSelect
+              id="interface-language-select"
+              value={uiLanguage}
+              label={t("Interface language")}
+              searchPlaceholder={t("Search")}
+              emptyMessage={t("No results found.")}
+              options={Object.entries(TRANSLATION_LANGUAGES).map(
+                ([code, name]) => ({
+                  value: code,
+                  label: name,
+                  searchText: `${name} ${code}`,
+                  flagCode: getLanguageFlagCode(code),
+                  disabled: !hasUiTranslation(code),
+                }),
+              )}
+              onChange={setUiLanguage}
+            />
             {error && (
               <>
                 <div className="control-divider" />
                 <div className="error-banner" role="alert">
-                  {error}
+                  {t(error)}
                 </div>
               </>
             )}
@@ -3594,7 +3852,7 @@ function App() {
               onSubmit={searchQuran}
             >
               <label className="field-label" htmlFor="mobile-search-input">
-                Search Quran and selected translation
+                {t("Search Quran and selected translation")}
               </label>
               <div className="location-fields">
                 <input
@@ -3602,32 +3860,32 @@ function App() {
                   type="search"
                   value={searchQuery}
                   onChange={(event) => updateSearchQuery(event.target.value)}
-                  placeholder="Search a word or phrase"
+                  placeholder={t("Search a word or phrase")}
                 />
                 <button
                   className="go-button"
                   type="submit"
                   disabled={isSearching}
                 >
-                  {isSearching ? "…" : "Search"}
+                  {isSearching ? "…" : t("Search")}
                 </button>
               </div>
             </form>
             {searchError && (
               <div className="error-banner" role="alert">
-                {searchError}
+                {t(searchError)}
               </div>
             )}
             {isSearching && (
               <p className="mobile-search-status" role="status">
-                Searching…
+                {t("Searching…")}
               </p>
             )}
             {searchHasSubmitted && !isSearching && !searchError && (
               <p className="mobile-search-status" role="status">
                 {searchResults.length
-                  ? `${searchTotalResults} results in ${searchTotalAyas} ayas`
-                  : "No results found."}
+                  ? `${searchTotalResults} ${t("results in")} ${searchTotalAyas} ${t("ayas")}`
+                  : t("No results found.")}
               </p>
             )}
             <div className="mobile-search-results">
@@ -3650,7 +3908,7 @@ function App() {
                       {resultSura?.arabicName || arabicNumber(result.sura)}
                       {" · "}
                       {result.sura}:{result.aya}
-                      {" · Page "}
+                      {` · ${t("Page")} `}
                       {result.page}
                     </span>
                     <span
@@ -3684,14 +3942,14 @@ function App() {
             {!isSearching && !searchError && searchPageCount > 1 && (
               <nav
                 className="search-results-pagination mobile-search-pagination"
-                aria-label="Search result pages"
+                aria-label={t("Search result pages")}
               >
                 <button
                   type="button"
                   onClick={() => changeSearchPage(searchPage - 1)}
                   disabled={searchPage === 1}
-                  aria-label="Previous search results"
-                  title="Previous"
+                  aria-label={t("Previous search results")}
+                  title={t("Previous")}
                 >
                   ◄
                 </button>
@@ -3702,8 +3960,8 @@ function App() {
                   type="button"
                   onClick={() => changeSearchPage(searchPage + 1)}
                   disabled={searchPage === searchPageCount}
-                  aria-label="Next search results"
-                  title="Next"
+                  aria-label={t("Next search results")}
+                  title={t("Next")}
                 >
                   ►
                 </button>
@@ -3714,7 +3972,7 @@ function App() {
 
         <section
           className="reader-column"
-          aria-label="Quran text"
+          aria-label={t("Quran text")}
           ref={readerColumnRef}
         >
           {isDesktopViewport && searchHasSubmitted && (
@@ -3831,7 +4089,7 @@ function App() {
                       onClick={() => changeSearchPage(searchPage - 1)}
                       disabled={searchPage === 1}
                       aria-label="Previous search results"
-                      title="Previous"
+                      title={t("Previous")}
                     >
                       ◄
                     </button>
@@ -3843,7 +4101,7 @@ function App() {
                       onClick={() => changeSearchPage(searchPage + 1)}
                       disabled={searchPage === searchPageCount}
                       aria-label="Next search results"
-                      title="Next"
+                      title={t("Next")}
                     >
                       ►
                     </button>
@@ -3853,7 +4111,7 @@ function App() {
             </section>
           )}
           {(!isDesktopViewport || !searchHasSubmitted) && loading && (
-            <div className="loading-state">Loading local Quran text…</div>
+            <div className="loading-state">{t("Loading local Quran text…")}</div>
           )}
           {(!isDesktopViewport || !searchHasSubmitted) &&
             !loading &&
@@ -3876,6 +4134,7 @@ function App() {
                           isPageNavigationLoading || reader.page.number === 604
                         }
                         aria-label="Next page"
+                        title={t("Next page")}
                       >
                         ◄
                       </button>
@@ -3909,6 +4168,7 @@ function App() {
                           isPageNavigationLoading || reader.page.number === 1
                         }
                         aria-label="Previous page"
+                        title={t("Previous page")}
                       >
                         ►
                       </button>
@@ -3997,6 +4257,7 @@ function App() {
                         isPageNavigationLoading || reader.page.number === 604
                       }
                       aria-label="Next page"
+                      title={t("Next page")}
                     >
                       ◄
                     </button>
@@ -4008,6 +4269,7 @@ function App() {
                         isPageNavigationLoading || reader.page.number === 1
                       }
                       aria-label="Previous page"
+                      title={t("Previous page")}
                     >
                       ►
                     </button>
@@ -4023,6 +4285,7 @@ function App() {
               translation={selectedTranslation}
               verse={fixedTranslationVerse}
               onClose={() => setTranslationDisplay("none")}
+              t={t}
             />
           )}
         </section>
@@ -4033,7 +4296,11 @@ function App() {
           ? "2026"
           : `2026–${new Date().getFullYear()}`}
       </footer>
-      <nav className="mobile-bottom-nav" aria-label="Reader navigation">
+      <nav
+        className="mobile-bottom-nav"
+        aria-label={t("Reader navigation")}
+        dir={isRtlLanguage(uiLanguage) ? "rtl" : "ltr"}
+      >
         <button
           type="button"
           className={activeMobilePage === "quran" ? "active" : ""}
@@ -4055,7 +4322,7 @@ function App() {
               strokeWidth="1.7"
             />
           </svg>
-          <span>Quran</span>
+          <span>{t("Quran")}</span>
         </button>
         <button
           type="button"
@@ -4076,7 +4343,7 @@ function App() {
               strokeWidth="1.7"
             />
           </svg>
-          <span>Translation</span>
+          <span>{t("Translation")}</span>
         </button>
         <button
           type="button"
@@ -4090,8 +4357,8 @@ function App() {
                 : 0
             }%`,
           }}
-          aria-label={isPlaying ? "Pause recitation" : "Play recitation"}
-          title={isPlaying ? "Pause" : "Play"}
+          aria-label={t(isPlaying ? "Pause recitation" : "Play recitation")}
+          title={t(isPlaying ? "Pause" : "Play")}
           aria-pressed={isPlaying}
           onClick={() => {
             setMobilePanel(null);
@@ -4132,7 +4399,7 @@ function App() {
               strokeWidth="1.8"
             />
           </svg>
-          <span>Search</span>
+          <span>{t("Search")}</span>
         </button>
         <button
           type="button"
@@ -4150,7 +4417,7 @@ function App() {
               strokeWidth="1.8"
             />
           </svg>
-          <span>Settings</span>
+          <span>{t("Settings")}</span>
         </button>
       </nav>
     </div>
