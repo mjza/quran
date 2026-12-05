@@ -2027,6 +2027,9 @@ function App() {
   const [mobilePanel, setMobilePanel] = useState(null);
   const [mobileNavigationMode, setMobileNavigationMode] = useState("sura");
   const [mobileReaderView, setMobileReaderView] = useState("quran");
+  const mobileReaderViewRef = useRef(mobileReaderView);
+  mobileReaderViewRef.current = mobileReaderView;
+  const previousIsDesktopViewportRef = useRef(isDesktopViewport);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [mobilePageError, setMobilePageError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -2079,7 +2082,16 @@ function App() {
   }, []);
 
   useLayoutEffect(() => {
+    const wasDesktopViewport = previousIsDesktopViewportRef.current;
+    previousIsDesktopViewportRef.current = isDesktopViewport;
+
     if (isDesktopViewport) {
+      if (
+        !wasDesktopViewport &&
+        mobileReaderViewRef.current === "translation"
+      ) {
+        setTranslationDisplay("page");
+      }
       setMobileReaderView("quran");
     } else if (
       translationDisplay === "hover" ||
@@ -2088,6 +2100,7 @@ function App() {
       setTranslationDisplay("none");
     } else if (showTranslationOnEntirePage) {
       setMobileReaderView("translation");
+      setTranslationDisplay("none");
     }
   }, [isDesktopViewport, showTranslationOnEntirePage, translationDisplay]);
 
@@ -3236,10 +3249,7 @@ function App() {
                   checked={showTranslation}
                   onChange={() => setTranslationDisplay("inline")}
                 />
-                <span>
-                  Show inline translation: (
-                  {selectedTranslation?.languageName || "—"})
-                </span>
+                <span>Show inline translation</span>
               </label>
               <label className="check-row translation-display-option mobile-translation-option-hidden">
                 <input
@@ -3261,7 +3271,7 @@ function App() {
                 />
                 <span>Show translation at end of page</span>
               </label>
-              <label className="check-row translation-display-option">
+              <label className="check-row translation-display-option mobile-translation-option-hidden">
                 <input
                   type="radio"
                   name="translation-display"
