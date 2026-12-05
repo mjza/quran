@@ -54,7 +54,7 @@ button {
   justify-content: space-between;
   background: var(--paper);
   border-bottom: 1px solid transparent;
-  background: url(/images/header-light-mode.webp) !important;
+  background: url(/images/header-g-light-mode.webp) !important;
   background-size: 430px !important;
   padding: 80px 200px 20px;
   height: 219px;
@@ -1917,7 +1917,7 @@ button {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background: url("/images/header-dark-mode.webp") repeat 0 0 / 430px;
+  background: url("/images/header-g-dark-mode.webp") repeat 0 0 / 430px;
   content: "";
   filter: brightness(0.75) contrast(1.1) saturate(0.75);
   pointer-events: none;
