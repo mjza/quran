@@ -332,12 +332,15 @@ button {
   color: #626a63;
   font-size: 11px;
 }
-.font-size-control button {
-  width: 25px;
-  height: 25px;
+.font-size-control button,
+.audio-settings-reset {
   color: var(--green);
   background: #f2f5f1;
   border: 1px solid #e4e9e3;
+}
+.font-size-control button {
+  width: 25px;
+  height: 25px;
   border-radius: 6px;
 }
 .panel-note {
@@ -1192,6 +1195,34 @@ button {
   font-size: 9px;
   font-variant-numeric: tabular-nums;
   text-align: start;
+}
+.audio-settings-reset-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+.audio-settings-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+.audio-settings-reset:hover,
+.audio-settings-reset:focus-visible {
+  background: var(--green-pale);
+  border-color: var(--green);
+}
+.audio-settings-reset svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
 }
 .audio-download {
   text-decoration: none;
@@ -2071,6 +2102,7 @@ button {
   background: #39413b;
 }
 .app-shell[data-theme="dark"] .font-size-control button,
+.app-shell[data-theme="dark"] .audio-settings-reset,
 .app-shell[data-theme="dark"] .mobile-navigation-tabs button {
   color: #c4ccc5;
   background: #29312b;

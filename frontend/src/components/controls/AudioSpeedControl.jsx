@@ -71,14 +71,11 @@ export function AudioSpeedControl({
         </svg>
         <span className="audio-speed-label">{rateLabel}</span>
       </summary>
-      <div
-        className="audio-volume-popover audio-speed-popover"
-        dir={direction}
-      >
+      <div className="audio-volume-popover audio-speed-popover" dir={direction}>
         <div className="audio-slider-heading">
           <div className="audio-volume-label">
             <span>{t("Speed")}</span>
-            <output>{rateLabel}</output>
+            <output dir="ltr">{rateLabel}</output>
           </div>
           <button
             className="audio-slider-reset"
@@ -110,13 +107,12 @@ export function AudioSpeedControl({
             onKeyDown={handleSpeedKeyDown}
           />
           <div className="audio-speed-stops" aria-hidden="true">
-            <span>2.0×</span>
-            <span>1.0×</span>
-            <span>0.25×</span>
+            <span dir="ltr">2.0×</span>
+            <span dir="ltr">1.0×</span>
+            <span dir="ltr">0.25×</span>
           </div>
         </div>
       </div>
     </details>
   );
 }
-

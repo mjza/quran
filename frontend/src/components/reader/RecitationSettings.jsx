@@ -39,6 +39,11 @@ export function RecitationSettings(props) {
     setError,
   } = props;
   const uiDirection = isRtlLanguage(uiLanguage) ? "rtl" : "ltr";
+  const resetAudioSettings = () => {
+    changeAudioVolume(1);
+    setPlaybackRate(1);
+    setAyaRepeatCount(1);
+  };
 
   return (
     <>
@@ -289,6 +294,26 @@ export function RecitationSettings(props) {
         >
           {t("Your browser does not support audio playback.")}
         </audio>
+      </div>
+      <div className="audio-settings-reset-row" dir="ltr">
+        <button
+          className="audio-settings-reset"
+          type="button"
+          dir={uiDirection}
+          onClick={resetAudioSettings}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9L13.5 6M13.5 2.8V6h-3.2"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.5"
+            />
+          </svg>
+          {t("Reset all audio settings")}
+        </button>
       </div>
     </>
   );

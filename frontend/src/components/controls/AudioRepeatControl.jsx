@@ -88,7 +88,9 @@ export function AudioRepeatControl({
           />
           <div className="audio-repeat-stops" aria-hidden="true">
             {[...REPEAT_OPTIONS].reverse().map((option) => (
-              <span key={option.label}>{option.label}</span>
+              <span key={option.label} dir="ltr">
+                {option.label}
+              </span>
             ))}
           </div>
         </div>
