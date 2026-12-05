@@ -1,0 +1,53 @@
+.audio-repeat-control {
+  position: relative;
+  flex: 0 0 28px;
+}
+
+.audio-repeat-control summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.audio-repeat-control summary::-webkit-details-marker {
+  display: none;
+}
+
+.audio-repeat-button {
+  width: 28px;
+  flex-basis: 28px;
+  color: #5f666b;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.audio-repeat-popover {
+  width: 108px;
+}
+
+.audio-repeat-picker {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.audio-repeat-slider {
+  width: 18px;
+  height: 88px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+  direction: rtl;
+  writing-mode: vertical-lr;
+}
+
+.audio-repeat-stops {
+  height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #737d83;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}

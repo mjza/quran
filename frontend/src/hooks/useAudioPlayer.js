@@ -16,6 +16,7 @@ export function useAudioPlayer({
   audioVolume,
   setAudioVolume,
   playbackRate,
+  ayaRepeatCount,
   audioProgress,
   setAudioProgress,
   audioDuration,
@@ -27,6 +28,9 @@ export function useAudioPlayer({
   const audioRef = useRef(null);
   const audioVolumeRef = useRef(null);
   const previousAudioVolumeRef = useRef(1);
+  const completedRecitationPlaysRef = useRef(0);
+  const repeatTimeoutRef = useRef(null);
+  const isRepeatDelayRef = useRef(false);
   const isAudioMuted = audioVolume === 0;
   const isBasmalaPrelude =
     audioTrack === "recitation" &&
@@ -76,6 +80,24 @@ export function useAudioPlayer({
   }, [currentAudioUrl]);
 
   useEffect(() => {
+    completedRecitationPlaysRef.current = 0;
+    if (repeatTimeoutRef.current) {
+      window.clearTimeout(repeatTimeoutRef.current);
+      repeatTimeoutRef.current = null;
+    }
+    isRepeatDelayRef.current = false;
+  }, [location.sura, location.aya]);
+
+  useEffect(
+    () => () => {
+      if (repeatTimeoutRef.current) {
+        window.clearTimeout(repeatTimeoutRef.current);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
     const player = audioRef.current;
     if (!isPlaying || !player || !player.paused) {
       return;
@@ -116,6 +138,32 @@ export function useAudioPlayer({
       return;
     }
 
+    completedRecitationPlaysRef.current += 1;
+    if (
+      ayaRepeatCount === 0 ||
+      completedRecitationPlaysRef.current < ayaRepeatCount
+    ) {
+      isRepeatDelayRef.current = true;
+      repeatTimeoutRef.current = window.setTimeout(() => {
+        repeatTimeoutRef.current = null;
+        isRepeatDelayRef.current = false;
+        const player = audioRef.current;
+        if (!player) {
+          setIsPlaying(false);
+          return;
+        }
+        player.currentTime = 0;
+        player.play().catch((playError) => {
+          if (audioRef.current === player) {
+            setIsPlaying(false);
+            setError(`Audio could not be played: ${playError.message}`);
+          }
+        });
+      }, 2000);
+      return;
+    }
+
+    completedRecitationPlaysRef.current = 0;
     const currentVerse = reader?.verses.find(
       (verse) => verse.sura === location.sura && verse.aya === location.aya,
     );
@@ -138,7 +186,18 @@ export function useAudioPlayer({
       return;
     }
 
+    if (isRepeatDelayRef.current) {
+      window.clearTimeout(repeatTimeoutRef.current);
+      repeatTimeoutRef.current = null;
+      isRepeatDelayRef.current = false;
+      setIsPlaying(false);
+      return;
+    }
+
     if (player.paused) {
+      if (player.ended) {
+        player.currentTime = 0;
+      }
       setError("");
       setIsPlaying(true);
     } else {

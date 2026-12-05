@@ -1,4 +1,5 @@
 import { AudioSpeedControl } from "../controls/AudioSpeedControl.jsx";
+import { AudioRepeatControl } from "../controls/AudioRepeatControl.jsx";
 import { Dropdown } from "../controls/Dropdown.jsx";
 
 export function RecitationSettings(props) {
@@ -26,6 +27,8 @@ export function RecitationSettings(props) {
     changeAudioVolume,
     playbackRate,
     setPlaybackRate,
+    ayaRepeatCount,
+    setAyaRepeatCount,
     currentAudioUrl,
     currentAudioFileName,
     isPlaying,
@@ -174,6 +177,12 @@ export function RecitationSettings(props) {
           onPlaybackRateChange={setPlaybackRate}
           t={t}
         />
+        <AudioRepeatControl
+          className="audio-repeat-control-inline"
+          ayaRepeatCount={ayaRepeatCount}
+          onAyaRepeatCountChange={setAyaRepeatCount}
+          t={t}
+        />
         <a
           className="audio-control-button audio-download"
           href={currentAudioUrl}
@@ -209,6 +218,12 @@ export function RecitationSettings(props) {
               className="audio-speed-control-overflow"
               playbackRate={playbackRate}
               onPlaybackRateChange={setPlaybackRate}
+              t={t}
+            />
+            <AudioRepeatControl
+              className="audio-repeat-control-overflow"
+              ayaRepeatCount={ayaRepeatCount}
+              onAyaRepeatCountChange={setAyaRepeatCount}
               t={t}
             />
             <a

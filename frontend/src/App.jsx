@@ -118,6 +118,9 @@ function App() {
   const [playbackRate, setPlaybackRate] = useState(
     savedPreferences.playbackRate,
   );
+  const [ayaRepeatCount, setAyaRepeatCount] = useState(
+    savedPreferences.ayaRepeatCount,
+  );
   const [audioTrack, setAudioTrack] = useState("recitation");
   const [basmalaPlayed, setBasmalaPlayed] = useState(false);
   const navigate = useCallback((sura, aya, { replace = false } = {}) => {
@@ -222,6 +225,7 @@ function App() {
           quranFont,
           audioVolume,
           playbackRate,
+          ayaRepeatCount,
         }),
       );
     } catch (error) {
@@ -242,6 +246,7 @@ function App() {
     quranFont,
     audioVolume,
     playbackRate,
+    ayaRepeatCount,
   ]);
 
   const selectedTranslation = translations.find(
@@ -289,6 +294,7 @@ function App() {
     audioVolume,
     setAudioVolume,
     playbackRate,
+    ayaRepeatCount,
     audioProgress,
     setAudioProgress,
     audioDuration,
@@ -604,6 +610,8 @@ function App() {
     changeAudioVolume,
     playbackRate,
     setPlaybackRate,
+    ayaRepeatCount,
+    setAyaRepeatCount,
     currentAudioUrl,
     currentAudioFileName,
     isPlaying,

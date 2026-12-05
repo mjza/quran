@@ -22,6 +22,7 @@ export function readSavedPreferences() {
     quranFont: QURAN_FONTS[0].value,
     audioVolume: 1,
     playbackRate: 1,
+    ayaRepeatCount: 1,
   };
 
   try {
@@ -97,6 +98,12 @@ export function readSavedPreferences() {
         saved.playbackRate <= 2
           ? saved.playbackRate
           : defaults.playbackRate,
+      ayaRepeatCount:
+        Number.isInteger(saved.ayaRepeatCount) &&
+        saved.ayaRepeatCount >= 0 &&
+        saved.ayaRepeatCount <= 5
+          ? saved.ayaRepeatCount
+          : defaults.ayaRepeatCount,
     };
   } catch (error) {
     console.error("Could not read saved reader preferences.", error);
