@@ -1900,9 +1900,13 @@ button {
   color: #89928a;
   background: #3a3f3a;
 }
-.app-shell[data-theme="dark"] .desktop-search-result,
+.app-shell[data-theme="dark"] .desktop-search-result {
+  color: #e4e8e3;
+}
 .app-shell[data-theme="dark"] .mobile-search-result {
   color: #e4e8e3;
+  background: #292f2a;
+  border-color: #465047;
 }
 .app-shell[data-theme="dark"] .desktop-search-result:hover {
   background: #303831;
@@ -2025,7 +2029,8 @@ button {
 .app-shell[data-theme="dark"] .quran-page-navigation button,
 .app-shell[data-theme="dark"] .quran-page-footer button,
 .app-shell[data-theme="dark"] .quran-sura-name strong,
-.app-shell[data-theme="dark"] .quran-juz-name strong {
+.app-shell[data-theme="dark"] .quran-juz-name strong,
+.app-shell[data-theme="dark"] .mobile-search-result-aya-reference {
   color: #9ac9a9;
 }
 .app-shell[data-theme="dark"] .quran-sura-name small,

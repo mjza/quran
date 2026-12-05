@@ -611,6 +611,7 @@ function App() {
     searchTotalAyas,
     numberFormatter,
     suras,
+    showArabicSuraNames,
     navigate,
     setSearchHasSubmitted,
     setMobilePanel,
