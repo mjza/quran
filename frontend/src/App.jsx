@@ -27,12 +27,7 @@ const EDITIONS = [
   ["quran_text_simple_min", "Simple (compact)"],
   ["quran_text_simple_plain", "Simple (plain)"],
 ];
-const HEZB_PORTION_LABELS = [
-  "Hezb {{hezb}}",
-  "Hezb {{hezb}} \u00BC",
-  "Hezb {{hezb}} \u00BD",
-  "Hezb {{hezb}} \u00BE",
-];
+const HEZB_PORTION_FRACTIONS = ["", "\u00BC", "\u00BD", "\u00BE"];
 const PAGE_NAVIGATION_CLICK_COOLDOWN_MS = 500;
 const SAKTAH_VERSES = new Set(["18:1", "36:52", "75:27", "83:14"]);
 
@@ -170,7 +165,9 @@ function Dropdown({
   const optionRefs = useRef([]);
   const selectedOption = options.find((option) => option.value === value);
   const filteredOptions = options.filter((option) =>
-    option.searchText.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+    option.searchText
+      .toLocaleLowerCase()
+      .includes(query.trim().toLocaleLowerCase()),
   );
   const listboxId = `${id}-listbox`;
 
@@ -228,7 +225,8 @@ function Dropdown({
 
     document.addEventListener("pointerdown", closeOnOutsideClick);
     searchRef.current?.focus({ preventScroll: true });
-    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [isOpen]);
 
   const closeMenu = () => {
@@ -296,16 +294,15 @@ function Dropdown({
         onClick={() => setIsOpen((open) => !open)}
         onKeyDown={handleTriggerKeyDown}
       >
-        {selectedOption?.flagCode && COUNTRY_FLAG_ASSETS[selectedOption.flagCode] && (
-          <img
-            className="flag-select-flag"
-            src={COUNTRY_FLAG_ASSETS[selectedOption.flagCode]}
-            alt=""
-          />
-        )}
-        <span className="dropdown-value">
-          {selectedOption?.label || value}
-        </span>
+        {selectedOption?.flagCode &&
+          COUNTRY_FLAG_ASSETS[selectedOption.flagCode] && (
+            <img
+              className="flag-select-flag"
+              src={COUNTRY_FLAG_ASSETS[selectedOption.flagCode]}
+              alt=""
+            />
+          )}
+        <span className="dropdown-value">{selectedOption?.label || value}</span>
         {selectedOption?.suffix && (
           <span className="dropdown-suffix" aria-hidden="true">
             {selectedOption.suffix}
@@ -327,11 +324,7 @@ function Dropdown({
         </svg>
       </button>
       {isOpen && (
-        <div
-          className="dropdown-menu"
-          ref={menuRef}
-          style={menuPosition}
-        >
+        <div className="dropdown-menu" ref={menuRef} style={menuPosition}>
           <input
             className="dropdown-search"
             ref={searchRef}
@@ -352,7 +345,9 @@ function Dropdown({
                 focusOption(0);
               } else if (event.key === "Enter" && filteredOptions.length) {
                 event.preventDefault();
-                selectOption(filteredOptions.find((option) => !option.disabled));
+                selectOption(
+                  filteredOptions.find((option) => !option.disabled),
+                );
               }
             }}
           />
@@ -2181,6 +2176,10 @@ const SEARCH_PAGE_SIZE = 20;
 function App() {
   const [uiLanguage, setUiLanguage] = useState("en");
   const t = (text) => translateUi(uiLanguage, text);
+  const numberFormatter = useMemo(
+    () => new Intl.NumberFormat(uiLanguage),
+    [uiLanguage],
+  );
   const [location, setLocation] = useState(readHash);
   const [isNarrowMobileViewport, setIsNarrowMobileViewport] = useState(
     () => window.innerWidth < 600,
@@ -2863,18 +2862,14 @@ function App() {
   };
 
   const changeJuz = (value) => {
-    const juz = juzStarts.find(
-      (item) => item.number === Number(value),
-    );
+    const juz = juzStarts.find((item) => item.number === Number(value));
     if (juz) {
       navigate(juz.startSura, juz.startAya);
     }
   };
 
   const changeHezbPortion = (value) => {
-    const portion = hezbStarts.find(
-      (item) => item.number === Number(value),
-    );
+    const portion = hezbStarts.find((item) => item.number === Number(value));
     if (portion) {
       navigate(portion.startSura, portion.startAya);
     }
@@ -3037,7 +3032,10 @@ function App() {
       data-theme={isDarkMode ? "dark" : "light"}
       lang={uiLanguage}
     >
-      <header className="topbar" dir={isRtlLanguage(uiLanguage) ? "rtl" : "ltr"}>
+      <header
+        className="topbar"
+        dir={isRtlLanguage(uiLanguage) ? "rtl" : "ltr"}
+      >
         <a
           className="brand"
           href="#1:1"
@@ -3246,8 +3244,8 @@ function App() {
                   emptyMessage={t("No results found.")}
                   options={juzStarts.map((juz) => ({
                     value: String(juz.number),
-                    label: `${t("Juz")} ${juz.number}`,
-                    searchText: `${t("Juz")} ${juz.number}`,
+                    label: `${t("Juz")} ${numberFormatter.format(juz.number)}`,
+                    searchText: `${t("Juz")} ${numberFormatter.format(juz.number)} ${juz.number}`,
                   }))}
                   onChange={(value) => {
                     changeJuz(value);
@@ -3267,10 +3265,12 @@ function App() {
                   searchPlaceholder={t("Search")}
                   emptyMessage={t("No results found.")}
                   options={hezbStarts.map((portion) => {
-                    const label = HEZB_PORTION_LABELS[portion.quarter].replaceAll(
-                      "{{hezb}}",
-                      portion.hizb,
-                    );
+                    const hezbLabel = `${t("Hezb")} ${numberFormatter.format(portion.hizb)}`;
+                    const fraction = HEZB_PORTION_FRACTIONS[portion.quarter];
+                    const label =
+                      fraction && isRtlLanguage(uiLanguage)
+                        ? `${fraction} ${hezbLabel}`
+                        : `${hezbLabel}${fraction ? ` ${fraction}` : ""}`;
                     return {
                       value: String(portion.number),
                       label,
@@ -3429,7 +3429,9 @@ function App() {
               }}
             />
             <fieldset className="translation-display-group">
-              <legend className="field-label">{t("Translation display")}</legend>
+              <legend className="field-label">
+                {t("Translation display")}
+              </legend>
               <label className="check-row translation-display-option">
                 <input
                   type="radio"
@@ -3548,9 +3550,7 @@ function App() {
                   }
                 }}
               />
-              <span>
-                {t("Play translation audio after each aya")}
-              </span>
+              <span>{t("Play translation audio after each aya")}</span>
             </label>
             <div className="audio-player">
               <button
@@ -3733,7 +3733,9 @@ function App() {
                   setError(
                     audioTrack === "translation"
                       ? t("Translation audio is not available for this aya.")
-                      : t("This aya audio file is not available in the selected local recitation."),
+                      : t(
+                          "This aya audio file is not available in the selected local recitation.",
+                        ),
                   );
                 }}
               >
@@ -4078,7 +4080,9 @@ function App() {
             </section>
           )}
           {(!isDesktopViewport || !searchHasSubmitted) && loading && (
-            <div className="loading-state">{t("Loading local Quran text…")}</div>
+            <div className="loading-state">
+              {t("Loading local Quran text…")}
+            </div>
           )}
           {(!isDesktopViewport || !searchHasSubmitted) &&
             !loading &&
