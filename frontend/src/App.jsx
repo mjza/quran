@@ -500,6 +500,12 @@ function readHash() {
   return { sura: Number(match[1]), aya: aya === 0 ? 1 : aya };
 }
 
+function readUiLanguage() {
+  const match = window.location.pathname.match(/^\/([a-z]{2,3})(?:\/|$)/i);
+  const language = match?.[1].toLowerCase();
+  return hasUiTranslation(language) ? language : "en";
+}
+
 function splitFormattedText(parts) {
   const tokens = [];
   let pendingWhitespace = "";
@@ -2196,7 +2202,7 @@ const NUMBERING_SYSTEMS = {
 };
 
 function App() {
-  const [uiLanguage, setUiLanguage] = useState("en");
+  const [uiLanguage, setUiLanguage] = useState(readUiLanguage);
   const t = (text) => translateUi(uiLanguage, text);
   const numberFormatter = useMemo(() => {
     const numberingSystem = NUMBERING_SYSTEMS[uiLanguage];
@@ -2314,6 +2320,10 @@ function App() {
     root.dataset.theme = isDarkMode ? "dark" : "light";
     return () => root.removeAttribute("data-theme");
   }, [isDarkMode]);
+
+  useEffect(() => {
+    document.documentElement.lang = uiLanguage;
+  }, [uiLanguage]);
 
   const selectedTranslation = translations.find(
     (item) => item.id === translationId,
@@ -2595,9 +2605,19 @@ function App() {
     const syncLocation = () => {
       const nextLocation = readHash();
       const hash = `#${nextLocation.sura}:${nextLocation.aya}`;
-      if (window.location.hash !== hash) {
-        window.history.replaceState(null, "", hash);
+      const nextLanguage = readUiLanguage();
+      const canonicalPath = `/${nextLanguage}/`;
+      if (
+        window.location.pathname !== canonicalPath ||
+        window.location.hash !== hash
+      ) {
+        window.history.replaceState(
+          null,
+          "",
+          `${canonicalPath}${window.location.search}${hash}`,
+        );
       }
+      setUiLanguage(nextLanguage);
       setBasmalaPlayed(false);
       setLocation(nextLocation);
     };
@@ -3832,7 +3852,17 @@ function App() {
                   disabled: !hasUiTranslation(code),
                 }),
               )}
-              onChange={setUiLanguage}
+              onChange={(language) => {
+                if (!hasUiTranslation(language) || language === uiLanguage) {
+                  return;
+                }
+                setUiLanguage(language);
+                window.history.pushState(
+                  null,
+                  "",
+                  `/${language}/${window.location.search}${window.location.hash}`,
+                );
+              }}
             />
             {error && (
               <>
