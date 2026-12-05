@@ -25,6 +25,13 @@ export function MobileReaderHeader(props) {
     arabicNumber,
     normalizeArabicDigits,
   } = props;
+  const changeMobilePage = (offset) => {
+    if (mobilePanel === "navigation") {
+      closeMobilePanel();
+    }
+    changePage(offset);
+  };
+
   if (mobilePanel === "settings") {
     return (
       <header
@@ -129,7 +136,7 @@ export function MobileReaderHeader(props) {
       <div className="mobile-page-navigation" dir="ltr">
         <button
           type="button"
-          onClick={() => changePage(1)}
+          onClick={() => changeMobilePage(1)}
           disabled={isPageNavigationLoading || reader?.page.number === 604}
           aria-label={t("Next page")}
           title={t("Next page")}
@@ -171,7 +178,7 @@ export function MobileReaderHeader(props) {
         </div>
         <button
           type="button"
-          onClick={() => changePage(-1)}
+          onClick={() => changeMobilePage(-1)}
           disabled={isPageNavigationLoading || reader?.page.number === 1}
           aria-label={t("Previous page")}
           title={t("Previous page")}
