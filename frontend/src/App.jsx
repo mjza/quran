@@ -657,6 +657,7 @@ function App() {
     showArabicSuraNames,
     navigate,
     setSearchHasSubmitted,
+    setSearchError,
     setMobilePanel,
     renderHighlightedSearchText,
     arabicNumber,

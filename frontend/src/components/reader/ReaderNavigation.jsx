@@ -160,7 +160,7 @@ export function ReaderNavigation(props) {
           onSubmit={submitLocation}
         >
           <label className="field-label" htmlFor="sura-input">
-            {t("Go to aya")}
+            {t("Go to Sura:Aya")}
           </label>
           <div className="location-fields">
             <input

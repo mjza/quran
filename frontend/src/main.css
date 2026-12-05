@@ -433,10 +433,27 @@ button {
 }
 .search-results-page-header {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  padding: 0 20px;
 }
 .search-results-page-header strong {
-  padding: 0 16px;
+  padding: 0;
+}
+.search-results-close {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  color: var(--green);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.search-results-close svg {
+  width: 18px;
+  height: 18px;
+}
+.search-results-close:hover {
+  color: var(--green-dark);
 }
 .search-results-content {
   padding: 20px 24px 24px;

@@ -15,6 +15,7 @@ export function DesktopSearchResults(props) {
     showArabicSuraNames,
     navigate,
     setSearchHasSubmitted,
+    setSearchError,
     setMobilePanel,
     renderHighlightedSearchText,
     arabicNumber,
@@ -41,6 +42,27 @@ export function DesktopSearchResults(props) {
         >
           <header className="quran-page-header search-results-page-header">
             <strong>{t("Search results")}</strong>
+            <button
+              className="search-results-close"
+              type="button"
+              aria-label={t("Close")}
+              title={t("Close")}
+              onClick={() => {
+                setSearchHasSubmitted(false);
+                setSearchError("");
+                setMobilePanel(null);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="m6 6 12 12M18 6 6 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeWidth="2"
+                />
+              </svg>
+            </button>
           </header>
           <div
             className="search-results-content"
