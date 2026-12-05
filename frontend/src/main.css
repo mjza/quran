@@ -54,7 +54,7 @@ button {
   justify-content: space-between;
   background: var(--paper);
   border-bottom: 1px solid transparent;
-  background: url(/images/header.png) !important;
+  background: url(/images/header-light-mode.webp) !important;
   background-size: 430px !important;
   padding: 80px 200px 20px;
   height: 219px;
@@ -733,7 +733,7 @@ button {
   outline-offset: 2px;
 }
 .quran-frame {
-  background: #fffef7 url("/images/frame_quran.png") repeat-y 0 0;
+  background: #fffef7 url("/images/frame_quran-light-mode.webp") repeat-y 0 0;
   background-size: 200% 48px;
 }
 .quran-frame-top {
@@ -967,7 +967,7 @@ button {
   grid-template-columns: 80px minmax(0, 1fr) 80px;
   min-height: 45px;
   padding: 0;
-  border-top: 1px solid #f4f1e4;
+  border-top: 1px solid transparent;
   background: #f4f1e4;
 }
 .quran-page-footer-content {
@@ -1921,7 +1921,7 @@ button {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background: url("/images/header.png") repeat 0 0 / 430px;
+  background: url("/images/header-dark-mode.webp") repeat 0 0 / 430px;
   content: "";
   filter: brightness(0.75) contrast(1.1) saturate(0.75);
   pointer-events: none;
@@ -2026,7 +2026,6 @@ button {
 .app-shell[data-theme="dark"] .quran-page-margin-rail {
   color: #dedfd5;
   background: #292e28;
-  border-color: #3a4039;
 }
 .app-shell[data-theme="dark"] .quran-page-margin-marker {
   background: url("/images/frame_hezb-dark-mode.webp") center / contain
@@ -2042,7 +2041,18 @@ button {
   color: #d1d5d1;
 }
 .app-shell[data-theme="dark"] .quran-frame {
-  background: #20241f;
+  background: #20241f url("/images/frame_quran-dark-mode.webp") repeat-y 0 0;
+  background-size: 200% 48px;
+}
+.app-shell[data-theme="dark"] .quran-frame-top,
+.app-shell[data-theme="dark"] .quran-frame-bottom {
+  background-repeat: no-repeat;
+}
+.app-shell[data-theme="dark"] .quran-frame-middle {
+  background-position: 100% 0;
+}
+.app-shell[data-theme="dark"] .quran-frame-bottom {
+  background-position: 0 100%;
 }
 .app-shell[data-theme="dark"] .quran-text {
   color: #e7e4dc;
