@@ -2039,6 +2039,8 @@ function App() {
   const [searchPage, setSearchPage] = useState(1);
   const [isSearching, setIsSearching] = useState(false);
   const [searchHasSubmitted, setSearchHasSubmitted] = useState(false);
+  const searchHasSubmittedRef = useRef(searchHasSubmitted);
+  searchHasSubmittedRef.current = searchHasSubmitted;
   const [searchError, setSearchError] = useState("");
   const showTranslation = translationDisplay === "inline";
   const showTranslationOnHover = translationDisplay === "hover";
@@ -2086,6 +2088,9 @@ function App() {
     previousIsDesktopViewportRef.current = isDesktopViewport;
 
     if (isDesktopViewport) {
+      if (!wasDesktopViewport) {
+        setMobilePanel(null);
+      }
       if (
         !wasDesktopViewport &&
         mobileReaderViewRef.current === "translation"
@@ -2093,16 +2098,25 @@ function App() {
         setTranslationDisplay("page");
       }
       setMobileReaderView("quran");
-    } else if (
-      translationDisplay === "hover" ||
-      translationDisplay === "fixed"
-    ) {
-      setTranslationDisplay("none");
-    } else if (showTranslationOnEntirePage) {
-      setMobileReaderView("translation");
-      setTranslationDisplay("none");
+    } else {
+      if (wasDesktopViewport) {
+        setMobilePanel(searchHasSubmittedRef.current ? "search" : null);
+      }
+      if (
+        translationDisplay === "hover" ||
+        translationDisplay === "fixed"
+      ) {
+        setTranslationDisplay("none");
+      } else if (showTranslationOnEntirePage) {
+        setMobileReaderView("translation");
+        setTranslationDisplay("none");
+      }
     }
-  }, [isDesktopViewport, showTranslationOnEntirePage, translationDisplay]);
+  }, [
+    isDesktopViewport,
+    showTranslationOnEntirePage,
+    translationDisplay,
+  ]);
 
   useEffect(() => {
     const root = document.documentElement;
