@@ -1,0 +1,57 @@
+.audio-speed-control {
+  position: relative;
+  flex: 0 0 44px;
+}
+
+.audio-speed-button {
+  width: 44px;
+  flex-basis: 44px;
+  color: #5f666b;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.audio-speed-popover {
+  width: 108px;
+}
+
+.audio-speed-picker {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.audio-speed-stops {
+  position: relative;
+  width: 34px;
+  height: 88px;
+  color: #737d83;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-speed-stops span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.audio-speed-stops span:first-child {
+  top: 0;
+  transform: none;
+}
+
+.audio-speed-stops span:nth-child(2) {
+  top: 50%;
+}
+
+.audio-speed-stops span:last-child {
+  bottom: 0;
+  transform: none;
+}
+
+.audio-speed-slider {
+  height: 88px;
+}
