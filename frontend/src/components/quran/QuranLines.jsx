@@ -788,6 +788,13 @@ export function QuranLines({
       if (!active) {
         return;
       }
+      const arabicMeasureNode = arabicMeasureRef.current;
+      if (
+        !arabicMeasureNode ||
+        arabicMeasureNode.getBoundingClientRect().width === 0
+      ) {
+        return;
+      }
       const fixedDesktopPage = isDesktopViewport && pageNumber >= 1;
       const baseArabicLineCount =
         pageNumber > 2
