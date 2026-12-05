@@ -27,6 +27,15 @@ const EDITIONS = [
   ["quran_text_simple_min", "Simple (Reduced diacritics)"],
   ["quran_text_simple_plain", "Simple (Full diacritics)"],
 ];
+const READER_PREFERENCES_KEY = "al-mubin-reader-preferences";
+const TRANSLATION_DISPLAY_OPTIONS = [
+  "none",
+  "inline",
+  "hover",
+  "fixed",
+  "end",
+  "page",
+];
 const HEZB_PORTION_FRACTIONS = ["", "\u00BC", "\u00BD", "\u00BE"];
 const PAGE_NAVIGATION_CLICK_COOLDOWN_MS = 500;
 const SAKTAH_VERSES = new Set(["18:1", "36:52", "75:27", "83:14"]);
@@ -491,19 +500,108 @@ function formatTranslationAyaNumber(value, direction) {
   return formatAyaNumber(value);
 }
 
-function readHash() {
+function readSavedPreferences() {
+  const defaults = {
+    location: { sura: 1, aya: 1 },
+    edition: EDITIONS[0][0],
+    reciter: "",
+    translationId: "fa.fooladvand",
+    translationDisplay: "none",
+    isDarkMode: false,
+    uiLanguage: "en",
+    showSigns: true,
+    playTranslation: false,
+    fontScale: 1,
+    audioVolume: 1,
+    playbackRate: 1,
+  };
+
+  try {
+    const saved = JSON.parse(
+      window.localStorage.getItem(READER_PREFERENCES_KEY) || "{}",
+    );
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+      return defaults;
+    }
+
+    return {
+      location:
+        Number.isInteger(saved.location?.sura) &&
+        saved.location.sura >= 1 &&
+        saved.location.sura <= 114 &&
+        Number.isInteger(saved.location?.aya) &&
+        saved.location.aya >= 1
+          ? saved.location
+          : defaults.location,
+      edition: EDITIONS.some(([value]) => value === saved.edition)
+        ? saved.edition
+        : defaults.edition,
+      reciter:
+        typeof saved.reciter === "string" ? saved.reciter : defaults.reciter,
+      translationId:
+        typeof saved.translationId === "string"
+          ? saved.translationId
+          : defaults.translationId,
+      translationDisplay: TRANSLATION_DISPLAY_OPTIONS.includes(
+        saved.translationDisplay,
+      )
+        ? saved.translationDisplay
+        : defaults.translationDisplay,
+      isDarkMode:
+        typeof saved.isDarkMode === "boolean"
+          ? saved.isDarkMode
+          : defaults.isDarkMode,
+      uiLanguage:
+        typeof saved.uiLanguage === "string" &&
+        hasUiTranslation(saved.uiLanguage)
+          ? saved.uiLanguage
+          : defaults.uiLanguage,
+      showSigns:
+        typeof saved.showSigns === "boolean"
+          ? saved.showSigns
+          : defaults.showSigns,
+      playTranslation:
+        typeof saved.playTranslation === "boolean"
+          ? saved.playTranslation
+          : defaults.playTranslation,
+      fontScale:
+        typeof saved.fontScale === "number" &&
+        saved.fontScale >= 0.8 &&
+        saved.fontScale <= 1.5
+          ? saved.fontScale
+          : defaults.fontScale,
+      audioVolume:
+        typeof saved.audioVolume === "number" &&
+        saved.audioVolume >= 0 &&
+        saved.audioVolume <= 1
+          ? saved.audioVolume
+          : defaults.audioVolume,
+      playbackRate:
+        typeof saved.playbackRate === "number" &&
+        saved.playbackRate >= 0.25 &&
+        saved.playbackRate <= 2
+          ? saved.playbackRate
+          : defaults.playbackRate,
+    };
+  } catch (error) {
+    console.error("Could not read saved reader preferences.", error);
+    return defaults;
+  }
+}
+
+function readHash(fallbackLocation = { sura: 1, aya: 1 }) {
   const match = window.location.hash.match(/^#?(\d+):(\d+)$/);
   if (!match) {
-    return { sura: 1, aya: 1 };
+    return window.location.hash ? { sura: 1, aya: 1 } : fallbackLocation;
   }
   const aya = Number(match[2]);
   return { sura: Number(match[1]), aya: aya === 0 ? 1 : aya };
 }
 
-function readUiLanguage() {
+function readUiLanguage(fallbackLanguage = "en") {
   const match = window.location.pathname.match(/^\/([a-z]{2,3})(?:\/|$)/i);
   const language = match?.[1].toLowerCase();
-  return hasUiTranslation(language) ? language : "en";
+  return hasUiTranslation(language) ? language : fallbackLanguage;
 }
 
 function splitFormattedText(parts) {
@@ -2202,7 +2300,10 @@ const NUMBERING_SYSTEMS = {
 };
 
 function App() {
-  const [uiLanguage, setUiLanguage] = useState(readUiLanguage);
+  const [savedPreferences] = useState(readSavedPreferences);
+  const [uiLanguage, setUiLanguage] = useState(() =>
+    readUiLanguage(savedPreferences.uiLanguage),
+  );
   const t = (text) => translateUi(uiLanguage, text);
   const numberFormatter = useMemo(() => {
     const numberingSystem = NUMBERING_SYSTEMS[uiLanguage];
@@ -2211,7 +2312,9 @@ function App() {
       : uiLanguage;
     return new Intl.NumberFormat(locale);
   }, [uiLanguage]);
-  const [location, setLocation] = useState(readHash);
+  const [location, setLocation] = useState(() =>
+    readHash(savedPreferences.location),
+  );
   const [isNarrowMobileViewport, setIsNarrowMobileViewport] = useState(
     () => window.innerWidth < 600,
   );
@@ -2224,17 +2327,21 @@ function App() {
   const [hezbStarts, setHezbStarts] = useState([]);
   const [reciters, setReciters] = useState([]);
   const [translations, setTranslations] = useState([]);
-  const [edition, setEdition] = useState(EDITIONS[0][0]);
-  const [reciter, setReciter] = useState("");
-  const [translationId, setTranslationId] = useState("fa.fooladvand");
-  const [translationDisplay, setTranslationDisplay] = useState("none");
+  const [edition, setEdition] = useState(savedPreferences.edition);
+  const [reciter, setReciter] = useState(savedPreferences.reciter);
+  const [translationId, setTranslationId] = useState(
+    savedPreferences.translationId,
+  );
+  const [translationDisplay, setTranslationDisplay] = useState(
+    savedPreferences.translationDisplay,
+  );
   const [mobilePanel, setMobilePanel] = useState(null);
   const [mobileNavigationMode, setMobileNavigationMode] = useState("sura");
   const [mobileReaderView, setMobileReaderView] = useState("quran");
   const mobileReaderViewRef = useRef(mobileReaderView);
   mobileReaderViewRef.current = mobileReaderView;
   const previousIsDesktopViewportRef = useRef(isDesktopViewport);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(savedPreferences.isDarkMode);
   const [mobilePageError, setMobilePageError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
@@ -2251,9 +2358,11 @@ function App() {
   const showTranslationAtEnd = translationDisplay === "end";
   const showFixedTranslation = translationDisplay === "fixed";
   const showTranslationOnEntirePage = translationDisplay === "page";
-  const [showSigns, setShowSigns] = useState(true);
-  const [playTranslation, setPlayTranslation] = useState(false);
-  const [fontScale, setFontScale] = useState(1);
+  const [showSigns, setShowSigns] = useState(savedPreferences.showSigns);
+  const [playTranslation, setPlayTranslation] = useState(
+    savedPreferences.playTranslation,
+  );
+  const [fontScale, setFontScale] = useState(savedPreferences.fontScale);
   const [pageInput, setPageInput] = useState("1");
   const [isPageInputFocused, setIsPageInputFocused] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -2262,8 +2371,10 @@ function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
-  const [audioVolume, setAudioVolume] = useState(1);
-  const [playbackRate, setPlaybackRate] = useState(1);
+  const [audioVolume, setAudioVolume] = useState(savedPreferences.audioVolume);
+  const [playbackRate, setPlaybackRate] = useState(
+    savedPreferences.playbackRate,
+  );
   const [audioTrack, setAudioTrack] = useState("recitation");
   const [basmalaPlayed, setBasmalaPlayed] = useState(false);
   const audioRef = useRef(null);
@@ -2324,6 +2435,43 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = uiLanguage;
   }, [uiLanguage]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        READER_PREFERENCES_KEY,
+        JSON.stringify({
+          location,
+          edition,
+          reciter,
+          translationId,
+          translationDisplay,
+          isDarkMode,
+          uiLanguage,
+          showSigns,
+          playTranslation,
+          fontScale,
+          audioVolume,
+          playbackRate,
+        }),
+      );
+    } catch (error) {
+      console.error("Could not save reader preferences.", error);
+    }
+  }, [
+    location,
+    edition,
+    reciter,
+    translationId,
+    translationDisplay,
+    isDarkMode,
+    uiLanguage,
+    showSigns,
+    playTranslation,
+    fontScale,
+    audioVolume,
+    playbackRate,
+  ]);
 
   const selectedTranslation = translations.find(
     (item) => item.id === translationId,
@@ -2603,9 +2751,10 @@ function App() {
 
   useEffect(() => {
     const syncLocation = () => {
-      const nextLocation = readHash();
+      const preferences = readSavedPreferences();
+      const nextLocation = readHash(preferences.location);
       const hash = `#${nextLocation.sura}:${nextLocation.aya}`;
-      const nextLanguage = readUiLanguage();
+      const nextLanguage = readUiLanguage(preferences.uiLanguage);
       const canonicalPath = `/${nextLanguage}/`;
       if (
         window.location.pathname !== canonicalPath ||
@@ -2651,9 +2800,16 @@ function App() {
           setHezbStarts(hezbList);
           setReciters(reciterList);
           setTranslations(installedTranslations);
-          setReciter(reciterList[0]?.id || "");
+          setReciter(
+            reciterList.some((item) => item.id === savedPreferences.reciter)
+              ? savedPreferences.reciter
+              : reciterList[0]?.id || "",
+          );
           setTranslationId(
-            installedTranslations.find((item) => item.id === "fa.fooladvand")
+            installedTranslations.find(
+              (item) => item.id === savedPreferences.translationId,
+            )?.id ||
+              installedTranslations.find((item) => item.id === "fa.fooladvand")
               ?.id ||
               installedTranslations[0]?.id ||
               "",
