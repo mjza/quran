@@ -113,7 +113,7 @@
 .dropdown-option:hover,
 .dropdown-option:focus-visible,
 .dropdown-option.selected,
-.dropdown-option.popular-translation {
+.dropdown-option.highlighted {
   background: var(--green-pale);
   outline: none;
 }

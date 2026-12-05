@@ -1893,7 +1893,7 @@ button {
 .app-shell[data-theme="dark"] .dropdown-option:hover,
 .app-shell[data-theme="dark"] .dropdown-option:focus-visible,
 .app-shell[data-theme="dark"] .dropdown-option.selected,
-.app-shell[data-theme="dark"] .dropdown-option.popular-translation {
+.app-shell[data-theme="dark"] .dropdown-option.highlighted {
   background: #303831;
 }
 .app-shell[data-theme="dark"] .dropdown-option:disabled {

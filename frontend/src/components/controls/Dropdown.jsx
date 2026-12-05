@@ -219,7 +219,7 @@ export function Dropdown({
                 <button
                   className={`dropdown-option${
                     option.value === value ? " selected" : ""
-                  }${option.popular ? " popular-translation" : ""}`}
+                  }${option.popular ? " highlighted" : ""}`}
                   key={option.value}
                   ref={(element) => {
                     optionRefs.current[index] = element;

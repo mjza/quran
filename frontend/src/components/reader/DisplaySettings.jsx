@@ -71,6 +71,7 @@ export function DisplaySettings(props) {
                   label: name,
                   searchText: `${name} ${code}`,
                   flagCode: getLanguageFlagCode(code),
+                  popular: code === "en",
                   disabled: !hasUiTranslation(code),
                 }),
               )}
