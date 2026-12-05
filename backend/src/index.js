@@ -7,6 +7,7 @@ import {
   getJuzNumber,
   JUZ_STARTS,
   PAGE_STARTS,
+  RECITERS,
   RUB_EL_HIZB_STARTS,
   SURA_METADATA,
   TRANSLATIONS,
@@ -150,10 +151,13 @@ const reciters = fs.existsSync(audioDirectory)
   ? fs
       .readdirSync(audioDirectory, { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
-      .map((entry) => ({
-        id: entry.name,
-        name: entry.name.replace(/_\d+kbps$/i, ""),
-      }))
+      .map((entry) => {
+        const reciterId = entry.name.replace(/_\d+kbps$/i, "");
+        return {
+          id: entry.name,
+          name: RECITERS[reciterId] || { ltr: reciterId, rtl: reciterId },
+        };
+      })
   : [];
 
 const app = express();

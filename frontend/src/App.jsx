@@ -3543,11 +3543,16 @@ function App() {
               label={t("Reciter")}
               searchPlaceholder={t("Search")}
               emptyMessage={t("No results found.")}
-              options={reciters.map((item) => ({
-                value: item.id,
-                label: item.name,
-                searchText: item.name,
-              }))}
+              options={reciters.map((item) => {
+                const name = item.name[
+                  isRtlLanguage(uiLanguage) ? "rtl" : "ltr"
+                ];
+                return {
+                  value: item.id,
+                  label: name,
+                  searchText: name,
+                };
+              })}
               onChange={setReciter}
             />
             <label className="check-row translation-audio-toggle">

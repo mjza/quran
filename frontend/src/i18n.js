@@ -227,7 +227,8 @@ const translations = {
     "READING POSITION": "পড়ার অবস্থান",
     TEXT: "পাঠ্য",
     RECITATION: "তিলাওয়াত",
-    "Search Quran and selected translation": "কুরআন ও নির্বাচিত অনুবাদ অনুসন্ধান করুন",
+    "Search Quran and selected translation":
+      "কুরআন ও নির্বাচিত অনুবাদ অনুসন্ধান করুন",
     "Search a word or phrase": "শব্দ বা বাক্যাংশ খুঁজুন",
     Search: "অনুসন্ধান",
     "Previous page": "আগের পৃষ্ঠা",
@@ -262,7 +263,8 @@ const translations = {
     "Decrease text size": "লেখা ছোট করুন",
     "Increase text size": "লেখা বড় করুন",
     Reciter: "তিলাওয়াতকারী",
-    "Play translation audio after each aya": "প্রতিটি আয়াতের পরে অনুবাদের অডিও চালান",
+    "Play translation audio after each aya":
+      "প্রতিটি আয়াতের পরে অনুবাদের অডিও চালান",
     "Play audio": "অডিও চালান",
     "Pause audio": "অডিও থামান",
     Volume: "ভলিউম",
@@ -281,7 +283,8 @@ const translations = {
     Speed: "Geschwindigkeit",
     speed: "Geschwindigkeit",
     "Playback speed": "Wiedergabegeschwindigkeit",
-    "Reset playback speed to 1.00×": "Wiedergabegeschwindigkeit auf 1,00× zurücksetzen",
+    "Reset playback speed to 1.00×":
+      "Wiedergabegeschwindigkeit auf 1,00× zurücksetzen",
     Play: "Abspielen",
     Pause: "Pausieren",
     "audio after each aya": "Audio nach jedem Vers",
@@ -294,7 +297,8 @@ const translations = {
     "Quran text": "Korantext",
     "Almubin home": "Al-Mubin-Startseite",
     "Recite & Listen to Quran": "Koran rezitieren und anhören",
-    "These are the verses of the clear Quran.": "Dies sind die Verse des klaren Korans.",
+    "These are the verses of the clear Quran.":
+      "Dies sind die Verse des klaren Korans.",
     "Back to Quran Page": "Zurück zur Koranseite",
     "Sura number": "Sure-Nummer",
     "Aya number": "Versnummer",
@@ -315,7 +319,8 @@ const translations = {
     "READING POSITION": "LESEPOSITION",
     TEXT: "TEXT",
     RECITATION: "REZITATION",
-    "Search Quran and selected translation": "Koran und ausgewählte Übersetzung durchsuchen",
+    "Search Quran and selected translation":
+      "Koran und ausgewählte Übersetzung durchsuchen",
     "Search a word or phrase": "Wort oder Ausdruck suchen",
     Search: "Suchen",
     "Previous page": "Vorherige Seite",
@@ -343,14 +348,17 @@ const translations = {
     "Hide translation": "Übersetzung ausblenden",
     "Show inline translation": "Übersetzung im Text anzeigen",
     "Show fixed translation box": "Festes Übersetzungsfeld anzeigen",
-    "Show translation on verse hover": "Übersetzung beim Überfahren eines Verses anzeigen",
+    "Show translation on verse hover":
+      "Übersetzung beim Überfahren eines Verses anzeigen",
     "Show translation at end of page": "Übersetzung am Seitenende anzeigen",
-    "Show translation on entire page": "Übersetzung auf der ganzen Seite anzeigen",
+    "Show translation on entire page":
+      "Übersetzung auf der ganzen Seite anzeigen",
     "Text size": "Textgröße",
     "Decrease text size": "Text verkleinern",
     "Increase text size": "Text vergrößern",
     Reciter: "Rezitator",
-    "Play translation audio after each aya": "Übersetzung nach jedem Vers abspielen",
+    "Play translation audio after each aya":
+      "Übersetzung nach jedem Vers abspielen",
     "Play audio": "Audio abspielen",
     "Pause audio": "Audio pausieren",
     Volume: "Lautstärke",
@@ -382,7 +390,8 @@ const translations = {
     "Quran text": "Texto del Corán",
     "Almubin home": "Inicio de Al-Mubin",
     "Recite & Listen to Quran": "Recita y escucha el Corán",
-    "These are the verses of the clear Quran.": "Estas son las aleyas del Corán claro.",
+    "These are the verses of the clear Quran.":
+      "Estas son las aleyas del Corán claro.",
     "Back to Quran Page": "Volver a la página del Corán",
     "Sura number": "Número de sura",
     "Aya number": "Número de aleya",
@@ -403,7 +412,8 @@ const translations = {
     "READING POSITION": "POSICIÓN DE LECTURA",
     TEXT: "TEXTO",
     RECITATION: "RECITACIÓN",
-    "Search Quran and selected translation": "Buscar en el Corán y la traducción seleccionada",
+    "Search Quran and selected translation":
+      "Buscar en el Corán y la traducción seleccionada",
     "Search a word or phrase": "Buscar una palabra o frase",
     Search: "Buscar",
     "Previous page": "Página anterior",
@@ -431,14 +441,17 @@ const translations = {
     "Hide translation": "Ocultar traducción",
     "Show inline translation": "Mostrar traducción integrada",
     "Show fixed translation box": "Mostrar cuadro de traducción fijo",
-    "Show translation on verse hover": "Mostrar traducción al pasar sobre una aleya",
-    "Show translation at end of page": "Mostrar traducción al final de la página",
+    "Show translation on verse hover":
+      "Mostrar traducción al pasar sobre una aleya",
+    "Show translation at end of page":
+      "Mostrar traducción al final de la página",
     "Show translation on entire page": "Mostrar traducción en toda la página",
     "Text size": "Tamaño del texto",
     "Decrease text size": "Reducir tamaño del texto",
     "Increase text size": "Aumentar tamaño del texto",
     Reciter: "Recitador",
-    "Play translation audio after each aya": "Reproducir el audio de la traducción después de cada aleya",
+    "Play translation audio after each aya":
+      "Reproducir el audio de la traducción después de cada aleya",
     "Play audio": "Reproducir audio",
     "Pause audio": "Pausar audio",
     Volume: "Volumen",
@@ -517,7 +530,7 @@ const translations = {
     Translation: "ترجمه",
     "Translation display": "نمایش ترجمه",
     "Hide translation": "پنهان کردن ترجمه",
-    "Show inline translation": "نمایش ترجمه درون متن",
+    "Show inline translation": "نمایش ترجمه بین سطور",
     "Show fixed translation box": "نمایش کادر ثابت ترجمه",
     "Show translation on verse hover": "نمایش ترجمه با رفتن روی آیه",
     "Show translation at end of page": "نمایش ترجمه در پایان صفحه",
@@ -558,7 +571,8 @@ const translations = {
     "Quran text": "Texte du Coran",
     "Almubin home": "Accueil Al-Mubin",
     "Recite & Listen to Quran": "Récitez et écoutez le Coran",
-    "These are the verses of the clear Quran.": "Voici les versets du Coran explicite.",
+    "These are the verses of the clear Quran.":
+      "Voici les versets du Coran explicite.",
     "Back to Quran Page": "Retour à la page du Coran",
     "Sura number": "Numéro de sourate",
     "Aya number": "Numéro de verset",
@@ -579,7 +593,8 @@ const translations = {
     "READING POSITION": "POSITION DE LECTURE",
     TEXT: "TEXTE",
     RECITATION: "RÉCITATION",
-    "Search Quran and selected translation": "Rechercher dans le Coran et la traduction sélectionnée",
+    "Search Quran and selected translation":
+      "Rechercher dans le Coran et la traduction sélectionnée",
     "Search a word or phrase": "Rechercher un mot ou une expression",
     Search: "Rechercher",
     "Previous page": "Page précédente",
@@ -607,14 +622,17 @@ const translations = {
     "Hide translation": "Masquer la traduction",
     "Show inline translation": "Afficher la traduction en ligne",
     "Show fixed translation box": "Afficher la boîte de traduction fixe",
-    "Show translation on verse hover": "Afficher la traduction au survol d’un verset",
+    "Show translation on verse hover":
+      "Afficher la traduction au survol d’un verset",
     "Show translation at end of page": "Afficher la traduction en fin de page",
-    "Show translation on entire page": "Afficher la traduction sur toute la page",
+    "Show translation on entire page":
+      "Afficher la traduction sur toute la page",
     "Text size": "Taille du texte",
     "Decrease text size": "Réduire la taille du texte",
     "Increase text size": "Augmenter la taille du texte",
     Reciter: "Récitateur",
-    "Play translation audio after each aya": "Lire l’audio de la traduction après chaque verset",
+    "Play translation audio after each aya":
+      "Lire l’audio de la traduction après chaque verset",
     "Play audio": "Lire l’audio",
     "Pause audio": "Mettre l’audio en pause",
     Volume: "Volume",
@@ -646,7 +664,8 @@ const translations = {
     "Quran text": "क़ुरआन पाठ",
     "Almubin home": "अल-मुबीन होम",
     "Recite & Listen to Quran": "क़ुरआन पढ़ें और सुनें",
-    "These are the verses of the clear Quran.": "ये स्पष्ट क़ुरआन की आयतें हैं।",
+    "These are the verses of the clear Quran.":
+      "ये स्पष्ट क़ुरआन की आयतें हैं।",
     "Back to Quran Page": "क़ुरआन पृष्ठ पर वापस जाएँ",
     "Sura number": "सूरह संख्या",
     "Aya number": "आयत संख्या",
@@ -667,7 +686,8 @@ const translations = {
     "READING POSITION": "पठन स्थान",
     TEXT: "पाठ",
     RECITATION: "तिलावत",
-    "Search Quran and selected translation": "क़ुरआन और चुने हुए अनुवाद में खोजें",
+    "Search Quran and selected translation":
+      "क़ुरआन और चुने हुए अनुवाद में खोजें",
     "Search a word or phrase": "शब्द या वाक्यांश खोजें",
     Search: "खोजें",
     "Previous page": "पिछला पृष्ठ",
@@ -702,7 +722,8 @@ const translations = {
     "Decrease text size": "पाठ छोटा करें",
     "Increase text size": "पाठ बड़ा करें",
     Reciter: "क़ारी",
-    "Play translation audio after each aya": "हर आयत के बाद अनुवाद का ऑडियो चलाएँ",
+    "Play translation audio after each aya":
+      "हर आयत के बाद अनुवाद का ऑडियो चलाएँ",
     "Play audio": "ऑडियो चलाएँ",
     "Pause audio": "ऑडियो रोकें",
     Volume: "आवाज़",
@@ -734,7 +755,8 @@ const translations = {
     "Quran text": "Teks Al-Qur’an",
     "Almubin home": "Beranda Al-Mubin",
     "Recite & Listen to Quran": "Baca dan dengarkan Al-Qur’an",
-    "These are the verses of the clear Quran.": "Inilah ayat-ayat Kitab yang jelas.",
+    "These are the verses of the clear Quran.":
+      "Inilah ayat-ayat Kitab yang jelas.",
     "Back to Quran Page": "Kembali ke halaman Al-Qur’an",
     "Sura number": "Nomor surah",
     "Aya number": "Nomor ayat",
@@ -755,7 +777,8 @@ const translations = {
     "READING POSITION": "POSISI BACAAN",
     TEXT: "TEKS",
     RECITATION: "TILAWAH",
-    "Search Quran and selected translation": "Cari Al-Qur’an dan terjemahan yang dipilih",
+    "Search Quran and selected translation":
+      "Cari Al-Qur’an dan terjemahan yang dipilih",
     "Search a word or phrase": "Cari kata atau frasa",
     Search: "Cari",
     "Previous page": "Halaman sebelumnya",
@@ -785,12 +808,14 @@ const translations = {
     "Show fixed translation box": "Tampilkan kotak terjemahan tetap",
     "Show translation on verse hover": "Tampilkan terjemahan saat ayat disorot",
     "Show translation at end of page": "Tampilkan terjemahan di akhir halaman",
-    "Show translation on entire page": "Tampilkan terjemahan di seluruh halaman",
+    "Show translation on entire page":
+      "Tampilkan terjemahan di seluruh halaman",
     "Text size": "Ukuran teks",
     "Decrease text size": "Perkecil teks",
     "Increase text size": "Perbesar teks",
     Reciter: "Qari",
-    "Play translation audio after each aya": "Putar audio terjemahan setelah setiap ayat",
+    "Play translation audio after each aya":
+      "Putar audio terjemahan setelah setiap ayat",
     "Play audio": "Putar audio",
     "Pause audio": "Jeda audio",
     Volume: "Volume",
@@ -843,7 +868,8 @@ const translations = {
     "READING POSITION": "ПОЗИЦИЯ ЧТЕНИЯ",
     TEXT: "ТЕКСТ",
     RECITATION: "ЧТЕНИЕ",
-    "Search Quran and selected translation": "Поиск по Корану и выбранному переводу",
+    "Search Quran and selected translation":
+      "Поиск по Корану и выбранному переводу",
     "Search a word or phrase": "Найти слово или фразу",
     Search: "Поиск",
     "Previous page": "Предыдущая страница",
@@ -871,14 +897,16 @@ const translations = {
     "Hide translation": "Скрыть перевод",
     "Show inline translation": "Показывать перевод в строке",
     "Show fixed translation box": "Показывать закреплённое окно перевода",
-    "Show translation on verse hover": "Показывать перевод при наведении на аят",
+    "Show translation on verse hover":
+      "Показывать перевод при наведении на аят",
     "Show translation at end of page": "Показывать перевод в конце страницы",
     "Show translation on entire page": "Показывать перевод на всей странице",
     "Text size": "Размер текста",
     "Decrease text size": "Уменьшить текст",
     "Increase text size": "Увеличить текст",
     Reciter: "Чтец",
-    "Play translation audio after each aya": "Воспроизводить перевод после каждого аята",
+    "Play translation audio after each aya":
+      "Воспроизводить перевод после каждого аята",
     "Play audio": "Воспроизвести аудио",
     "Pause audio": "Приостановить аудио",
     Volume: "Громкость",
@@ -910,7 +938,8 @@ const translations = {
     "Quran text": "Kur’an metni",
     "Almubin home": "Al-Mubin ana sayfası",
     "Recite & Listen to Quran": "Kur’an oku ve dinle",
-    "These are the verses of the clear Quran.": "Bunlar apaçık kitabın ayetleridir.",
+    "These are the verses of the clear Quran.":
+      "Bunlar apaçık kitabın ayetleridir.",
     "Back to Quran Page": "Kur’an sayfasına dön",
     "Sura number": "Sure numarası",
     "Aya number": "Ayet numarası",
@@ -966,7 +995,8 @@ const translations = {
     "Decrease text size": "Metni küçült",
     "Increase text size": "Metni büyüt",
     Reciter: "Kâri",
-    "Play translation audio after each aya": "Her ayetten sonra çeviri sesini çal",
+    "Play translation audio after each aya":
+      "Her ayetten sonra çeviri sesini çal",
     "Play audio": "Sesi oynat",
     "Pause audio": "Sesi duraklat",
     Volume: "Ses seviyesi",
@@ -1019,7 +1049,8 @@ const translations = {
     "READING POSITION": "مطالعے کی جگہ",
     TEXT: "متن",
     RECITATION: "تلاوت",
-    "Search Quran and selected translation": "قرآن اور منتخب ترجمے میں تلاش کریں",
+    "Search Quran and selected translation":
+      "قرآن اور منتخب ترجمے میں تلاش کریں",
     "Search a word or phrase": "لفظ یا فقرہ تلاش کریں",
     Search: "تلاش",
     "Previous page": "پچھلا صفحہ",
@@ -1054,7 +1085,8 @@ const translations = {
     "Decrease text size": "متن چھوٹا کریں",
     "Increase text size": "متن بڑا کریں",
     Reciter: "قاری",
-    "Play translation audio after each aya": "ہر آیت کے بعد ترجمے کی آڈیو چلائیں",
+    "Play translation audio after each aya":
+      "ہر آیت کے بعد ترجمے کی آڈیو چلائیں",
     "Play audio": "آڈیو چلائیں",
     "Pause audio": "آڈیو روکیں",
     Volume: "آواز",
@@ -1078,7 +1110,8 @@ const translations = {
     "READING POSITION": "POSIZIONE DI LETTURA",
     TEXT: "TESTO",
     RECITATION: "RECITAZIONE",
-    "Search Quran and selected translation": "Cerca nel Corano e nella traduzione selezionata",
+    "Search Quran and selected translation":
+      "Cerca nel Corano e nella traduzione selezionata",
     "Search a word or phrase": "Cerca una parola o una frase",
     Search: "Cerca",
     "Previous page": "Pagina precedente",
@@ -1106,14 +1139,18 @@ const translations = {
     "Hide translation": "Nascondi traduzione",
     "Show inline translation": "Mostra la traduzione in linea",
     "Show fixed translation box": "Mostra il riquadro di traduzione fisso",
-    "Show translation on verse hover": "Mostra la traduzione al passaggio sul versetto",
-    "Show translation at end of page": "Mostra la traduzione alla fine della pagina",
-    "Show translation on entire page": "Mostra la traduzione nell'intera pagina",
+    "Show translation on verse hover":
+      "Mostra la traduzione al passaggio sul versetto",
+    "Show translation at end of page":
+      "Mostra la traduzione alla fine della pagina",
+    "Show translation on entire page":
+      "Mostra la traduzione nell'intera pagina",
     "Text size": "Dimensione del testo",
     "Decrease text size": "Riduci dimensione del testo",
     "Increase text size": "Aumenta dimensione del testo",
     Reciter: "Recitatore",
-    "Play translation audio after each aya": "Riproduci l'audio della traduzione dopo ogni aya",
+    "Play translation audio after each aya":
+      "Riproduci l'audio della traduzione dopo ogni aya",
     "Play audio": "Riproduci audio",
     "Pause audio": "Metti in pausa l'audio",
     Volume: "Volume",
@@ -1130,7 +1167,8 @@ const translations = {
     Speed: "Velocità",
     speed: "velocità",
     "Playback speed": "Velocità di riproduzione",
-    "Reset playback speed to 1.00×": "Reimposta la velocità di riproduzione a 1,00×",
+    "Reset playback speed to 1.00×":
+      "Reimposta la velocità di riproduzione a 1,00×",
     Play: "Riproduci",
     Pause: "Pausa",
     "audio after each aya": "audio dopo ogni aya",
@@ -1143,7 +1181,8 @@ const translations = {
     "Quran text": "Testo del Corano",
     "Almubin home": "Home di Al-Mubin",
     "Recite & Listen to Quran": "Recita e ascolta il Corano",
-    "These are the verses of the clear Quran.": "Questi sono i versetti del Corano chiaro.",
+    "These are the verses of the clear Quran.":
+      "Questi sono i versetti del Corano chiaro.",
     "Back to Quran Page": "Torna alla pagina del Corano",
     "Sura number": "Numero della sura",
     "Aya number": "Numero dell'aya",
@@ -1231,7 +1270,8 @@ const translations = {
     "Quran text": "クルアーンのテキスト",
     "Almubin home": "アル・ムービンのホーム",
     "Recite & Listen to Quran": "クルアーンを朗誦して聴く",
-    "These are the verses of the clear Quran.": "これらは明白なクルアーンの節です。",
+    "These are the verses of the clear Quran.":
+      "これらは明白なクルアーンの節です。",
     "Back to Quran Page": "クルアーンのページに戻る",
     "Sura number": "スーラ番号",
     "Aya number": "アーヤ番号",
@@ -1254,7 +1294,8 @@ const translations = {
     "READING POSITION": "LEESPOSITIE",
     TEXT: "TEKST",
     RECITATION: "RECITATIE",
-    "Search Quran and selected translation": "Zoek in de Koran en de geselecteerde vertaling",
+    "Search Quran and selected translation":
+      "Zoek in de Koran en de geselecteerde vertaling",
     "Search a word or phrase": "Zoek een woord of woordgroep",
     Search: "Zoeken",
     "Previous page": "Vorige pagina",
@@ -1282,14 +1323,17 @@ const translations = {
     "Hide translation": "Vertaling verbergen",
     "Show inline translation": "Vertaling in de tekst tonen",
     "Show fixed translation box": "Vast vertaalvenster tonen",
-    "Show translation on verse hover": "Vertaling tonen bij aanwijzen van een vers",
-    "Show translation at end of page": "Vertaling aan het einde van de pagina tonen",
+    "Show translation on verse hover":
+      "Vertaling tonen bij aanwijzen van een vers",
+    "Show translation at end of page":
+      "Vertaling aan het einde van de pagina tonen",
     "Show translation on entire page": "Vertaling op de hele pagina tonen",
     "Text size": "Tekstgrootte",
     "Decrease text size": "Tekst verkleinen",
     "Increase text size": "Tekst vergroten",
     Reciter: "Recitator",
-    "Play translation audio after each aya": "Vertaalde audio na elke aya afspelen",
+    "Play translation audio after each aya":
+      "Vertaalde audio na elke aya afspelen",
     "Play audio": "Audio afspelen",
     "Pause audio": "Audio pauzeren",
     Volume: "Volume",
@@ -1319,7 +1363,8 @@ const translations = {
     "Quran text": "Korantekst",
     "Almubin home": "Al-Mubin-startpagina",
     "Recite & Listen to Quran": "Reciteer en luister naar de Koran",
-    "These are the verses of the clear Quran.": "Dit zijn de verzen van de duidelijke Koran.",
+    "These are the verses of the clear Quran.":
+      "Dit zijn de verzen van de duidelijke Koran.",
     "Back to Quran Page": "Terug naar de Koranpagina",
     "Sura number": "Soeranummer",
     "Aya number": "Ayanummer",
@@ -1342,7 +1387,8 @@ const translations = {
     "READING POSITION": "POSIÇÃO DE LEITURA",
     TEXT: "TEXTO",
     RECITATION: "RECITAÇÃO",
-    "Search Quran and selected translation": "Pesquisar no Alcorão e na tradução selecionada",
+    "Search Quran and selected translation":
+      "Pesquisar no Alcorão e na tradução selecionada",
     "Search a word or phrase": "Pesquisar uma palavra ou frase",
     Search: "Pesquisar",
     "Previous page": "Página anterior",
@@ -1370,14 +1416,16 @@ const translations = {
     "Hide translation": "Ocultar tradução",
     "Show inline translation": "Mostrar tradução em linha",
     "Show fixed translation box": "Mostrar caixa de tradução fixa",
-    "Show translation on verse hover": "Mostrar tradução ao passar sobre o versículo",
+    "Show translation on verse hover":
+      "Mostrar tradução ao passar sobre o versículo",
     "Show translation at end of page": "Mostrar tradução no fim da página",
     "Show translation on entire page": "Mostrar tradução na página inteira",
     "Text size": "Tamanho do texto",
     "Decrease text size": "Diminuir o texto",
     "Increase text size": "Aumentar o texto",
     Reciter: "Recitador",
-    "Play translation audio after each aya": "Reproduzir o áudio da tradução após cada aya",
+    "Play translation audio after each aya":
+      "Reproduzir o áudio da tradução após cada aya",
     "Play audio": "Reproduzir áudio",
     "Pause audio": "Pausar áudio",
     Volume: "Volume",
@@ -1394,7 +1442,8 @@ const translations = {
     Speed: "Velocidade",
     speed: "velocidade",
     "Playback speed": "Velocidade de reprodução",
-    "Reset playback speed to 1.00×": "Redefinir velocidade de reprodução para 1,00×",
+    "Reset playback speed to 1.00×":
+      "Redefinir velocidade de reprodução para 1,00×",
     Play: "Reproduzir",
     Pause: "Pausar",
     "audio after each aya": "áudio após cada aya",
@@ -1407,7 +1456,8 @@ const translations = {
     "Quran text": "Texto do Alcorão",
     "Almubin home": "Página inicial do Al-Mubin",
     "Recite & Listen to Quran": "Recite e ouça o Alcorão",
-    "These are the verses of the clear Quran.": "Estes são os versículos do Alcorão claro.",
+    "These are the verses of the clear Quran.":
+      "Estes são os versículos do Alcorão claro.",
     "Back to Quran Page": "Voltar à página do Alcorão",
     "Sura number": "Número da surata",
     "Aya number": "Número da aya",
@@ -1516,7 +1566,9 @@ export function translateUi(language, text) {
 }
 
 export function hasUiTranslation(language) {
-  return language === "en" || Boolean(translations[language]?.["Interface language"]);
+  return (
+    language === "en" || Boolean(translations[language]?.["Interface language"])
+  );
 }
 
 export function isRtlLanguage(language) {

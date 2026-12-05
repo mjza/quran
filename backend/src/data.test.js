@@ -12,8 +12,8 @@ import {
 test("provides localized names for every reciter folder", () => {
   assert.equal(Object.keys(RECITERS).length, 26);
   for (const names of Object.values(RECITERS)) {
-    assert.ok(names.en);
-    assert.ok(names.fa);
+    assert.ok(names.ltr);
+    assert.ok(names.rtl);
   }
 });
 
