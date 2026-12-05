@@ -15,6 +15,7 @@ export function AudioRepeatControl({
   onAyaRepeatCountChange,
   t,
   className = "",
+  direction,
 }) {
   const controlRef = useRef(null);
   const sliderValue = ayaRepeatCount === 0 ? 6 : ayaRepeatCount;
@@ -52,7 +53,10 @@ export function AudioRepeatControl({
         </svg>
         <span className="audio-repeat-label">{repeatLabel}</span>
       </summary>
-      <div className="audio-volume-popover audio-repeat-popover">
+      <div
+        className="audio-volume-popover audio-repeat-popover"
+        dir={direction}
+      >
         <div className="audio-slider-heading">
           <div className="audio-volume-label">
             <span>{t("Repeat aya")}</span>

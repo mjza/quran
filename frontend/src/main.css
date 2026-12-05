@@ -1160,7 +1160,7 @@ button {
   display: grid;
   gap: 2px;
   justify-items: start;
-  text-align: left;
+  text-align: start;
   font-size: 10px;
 }
 .audio-volume-label output {
@@ -1175,6 +1175,23 @@ button {
   cursor: pointer;
   direction: rtl;
   writing-mode: vertical-lr;
+}
+.audio-volume-picker {
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.audio-volume-stops {
+  height: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #737d83;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
 }
 .audio-download {
   text-decoration: none;

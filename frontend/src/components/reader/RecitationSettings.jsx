@@ -38,6 +38,8 @@ export function RecitationSettings(props) {
     handleAudioEnded,
     setError,
   } = props;
+  const uiDirection = isRtlLanguage(uiLanguage) ? "rtl" : "ltr";
+
   return (
     <>
       <div className="control-divider" />
@@ -144,7 +146,7 @@ export function RecitationSettings(props) {
               )}
             </svg>
           </summary>
-          <div className="audio-volume-popover">
+          <div className="audio-volume-popover" dir={uiDirection}>
             <div className="audio-slider-heading">
               <div className="audio-volume-label">
                 <span>{t("Volume")}</span>
@@ -159,16 +161,23 @@ export function RecitationSettings(props) {
                 {t("Reset")}
               </button>
             </div>
-            <input
-              className="audio-volume-slider"
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={audioVolume}
-              aria-label={t("Volume")}
-              onChange={(event) => changeAudioVolume(event.target.value)}
-            />
+            <div className="audio-volume-picker">
+              <input
+                className="audio-volume-slider"
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={audioVolume}
+                aria-label={t("Volume")}
+                onChange={(event) => changeAudioVolume(event.target.value)}
+              />
+              <div className="audio-volume-stops" aria-hidden="true">
+                <span>100%</span>
+                <span>50%</span>
+                <span>0%</span>
+              </div>
+            </div>
           </div>
         </details>
         <AudioSpeedControl
@@ -176,12 +185,14 @@ export function RecitationSettings(props) {
           playbackRate={playbackRate}
           onPlaybackRateChange={setPlaybackRate}
           t={t}
+          direction={uiDirection}
         />
         <AudioRepeatControl
           className="audio-repeat-control-inline"
           ayaRepeatCount={ayaRepeatCount}
           onAyaRepeatCountChange={setAyaRepeatCount}
           t={t}
+          direction={uiDirection}
         />
         <a
           className="audio-control-button audio-download"
@@ -219,12 +230,14 @@ export function RecitationSettings(props) {
               playbackRate={playbackRate}
               onPlaybackRateChange={setPlaybackRate}
               t={t}
+              direction={uiDirection}
             />
             <AudioRepeatControl
               className="audio-repeat-control-overflow"
               ayaRepeatCount={ayaRepeatCount}
               onAyaRepeatCountChange={setAyaRepeatCount}
               t={t}
+              direction={uiDirection}
             />
             <a
               href={currentAudioUrl}

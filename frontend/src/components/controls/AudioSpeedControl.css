@@ -51,7 +51,7 @@
 
 .audio-speed-stops span {
   position: absolute;
-  right: 0;
+  inset-inline-start: 0;
   transform: translateY(-50%);
 }
 
