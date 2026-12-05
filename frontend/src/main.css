@@ -1865,6 +1865,12 @@ button {
     grid-template-columns: 320px minmax(0, 700px);
     justify-content: center;
   }
+  .workspace.workspace-rtl {
+    direction: rtl;
+  }
+  .workspace.workspace-rtl > .reader-column {
+    direction: ltr;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .page-navigation-progress::after {

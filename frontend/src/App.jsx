@@ -2172,14 +2172,27 @@ function FixedTranslationBox({
 }
 
 const SEARCH_PAGE_SIZE = 20;
+const NUMBERING_SYSTEMS = {
+  ar: "arab",
+  fa: "arabext",
+  ku: "arabext",
+  pa: "arabext",
+  ps: "arabext",
+  sd: "arabext",
+  tg: "arabext",
+  ur: "arabext",
+};
 
 function App() {
   const [uiLanguage, setUiLanguage] = useState("en");
   const t = (text) => translateUi(uiLanguage, text);
-  const numberFormatter = useMemo(
-    () => new Intl.NumberFormat(uiLanguage),
-    [uiLanguage],
-  );
+  const numberFormatter = useMemo(() => {
+    const numberingSystem = NUMBERING_SYSTEMS[uiLanguage];
+    const locale = numberingSystem
+      ? `${uiLanguage}-u-nu-${numberingSystem}`
+      : uiLanguage;
+    return new Intl.NumberFormat(locale);
+  }, [uiLanguage]);
   const [location, setLocation] = useState(readHash);
   const [isNarrowMobileViewport, setIsNarrowMobileViewport] = useState(
     () => window.innerWidth < 600,
@@ -3130,6 +3143,8 @@ function App() {
 
       <main
         className={`workspace${
+          isRtlLanguage(uiLanguage) ? " workspace-rtl" : ""
+        }${
           mobilePanel ? ` mobile-view-${mobilePanel}` : ""
         }`}
       >
