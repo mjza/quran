@@ -1656,9 +1656,13 @@ button {
     line-height: 1.6;
   }
   .mobile-search-pagination {
+    position: sticky;
+    top: 0;
+    z-index: 2;
     margin-bottom: 1px;
     border-top: none;
-    padding-top: 0px;
+    padding: 8px 0;
+    background: var(--paper);
   }
   .quran-page-margin-marker-mobile-only {
     display: grid;
