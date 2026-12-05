@@ -564,6 +564,7 @@ const translations = {
     "Reader controls": "کنترل‌های مطالعه",
     Quran: "قرآن",
     Settings: "تنظیمات",
+    Close: "بستن",
     "No results found.": "نتیجه‌ای یافت نشد.",
     "Loading local Quran text…": "در حال بارگیری متن محلی قرآن…",
     Previous: "قبلی",

@@ -1252,13 +1252,57 @@ button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    color: #303226;
+    color: var(--green);
     background: #f4f1e4;
     border-bottom: 1px solid #d8d1b8;
     direction: ltr;
   }
+  .mobile-reader-settings-header {
+    color: var(--green);
+  }
+  .mobile-reader-settings-header[dir="rtl"] {
+    direction: rtl;
+  }
   .mobile-reader-search-header {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mobile-settings-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mobile-settings-title {
+    grid-column: 1;
+    justify-self: start;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .mobile-settings-title svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mobile-settings-close {
+    grid-column: 3;
+    justify-self: end;
+    display: grid;
+    place-items: center;
+    height: 40px;
+    min-height: 40px;
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    color: #fff;
+    background: var(--green);
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+  }
+  .mobile-settings-close svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mobile-settings-close:hover {
+    background: var(--green-dark);
   }
   .mobile-header-search-form,
   .mobile-header-search-form .location-fields {
@@ -2117,9 +2161,15 @@ button {
   border-color: #63403a;
 }
 .app-shell[data-theme="dark"] .mobile-reader-header {
-  color: #e4e8e3;
+  color: var(--green);
   background: #292e28;
   border-color: #3a4039;
+}
+.app-shell[data-theme="dark"] .mobile-reader-settings-header {
+  color: var(--green);
+}
+.app-shell[data-theme="dark"] .mobile-settings-close {
+  color: #152019;
 }
 .app-shell[data-theme="dark"] .mobile-page-navigation .mobile-page-number {
   color: #e4e8e3;

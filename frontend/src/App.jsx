@@ -454,8 +454,23 @@ function App() {
     setMobilePanel("navigation");
   };
 
+  const isMobilePageNavigationOpen =
+    mobilePanel === "navigation" && mobileNavigationMode === "page";
+  const toggleMobilePageNavigation = () => {
+    if (isMobilePageNavigationOpen) {
+      setMobilePanel(null);
+      return;
+    }
+
+    openMobileNavigation("page");
+  };
+
   const selectMobilePanel = (panel) => {
     setMobilePanel(panel);
+  };
+
+  const closeMobilePanel = () => {
+    setMobilePanel(null);
   };
 
   const activeMobilePage =
@@ -707,6 +722,7 @@ function App() {
   const mobileReaderHeaderProps = {
     t,
     mobilePanel,
+    closeMobilePanel,
     searchQuery,
     updateSearchQuery,
     searchQuran,
@@ -715,6 +731,8 @@ function App() {
     uiLanguage,
     currentSuraHeader,
     openMobileNavigation,
+    toggleMobilePageNavigation,
+    isMobilePageNavigationOpen,
     changePage,
     isPageNavigationLoading,
     reader,
