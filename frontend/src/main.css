@@ -1335,7 +1335,7 @@ button {
     min-width: 32px;
     min-height: 14px;
     padding: 0;
-    font-size: 11px;
+    font-size: 14px;
     line-height: 1;
   }
   .workspace {
@@ -1499,7 +1499,7 @@ button {
     margin-top: 0;
   }
   .mobile-navigation-controls .dropdown-trigger,
-  .mobile-navigation-controls input {
+  .mobile-navigation-controls input:not([type="checkbox"]) {
     min-height: 44px;
   }
   .navigation-error {
