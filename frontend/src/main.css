@@ -1959,6 +1959,9 @@ button {
 .theme-switch[aria-checked="true"] .theme-switch-thumb {
   transform: translateX(12px);
 }
+:dir(rtl) .theme-switch[aria-checked="true"] .theme-switch-thumb {
+  transform: translateX(-12px);
+}
 
 .app-shell[data-theme="dark"] {
   --green: #83bd9c;
