@@ -601,17 +601,15 @@ button {
   height: 149px;
   place-items: center;
   transform: translate(-50%, -50%);
-  background: url("/images/frame_hezb_green.png") center / contain no-repeat;
+  background: url("/images/frame_hezb-light-mode.webp") center / contain
+    no-repeat;
   color: #315440;
-}
-.quran-page-margin-marker-mobile-only {
-  display: none;
 }
 .quran-page-margin-marker-sajdah,
 .quran-page-margin-marker-saktah {
   color: #315440;
   /* 2. Stick background image to the bottom */
-  background-image: url("/images/frame_sujdah_green.png");
+  background-image: url("/images/frame_sujdah-light-mode.webp");
   background-position: bottom center; /* Anchors image to bottom edge */
   background-repeat: no-repeat; /* Prevents image from tiling */
   background-size: contain; /* Optional: ensures the whole frame fits cleanly */
@@ -621,6 +619,9 @@ button {
   justify-content: flex-end;
   /* Container must have a height for bottom alignment to be visible */
   height: 200px;
+}
+.quran-page-margin-marker-mobile-only {
+  display: none;
 }
 .quran-page-margin-marker-text {
   display: flex;
@@ -765,7 +766,7 @@ button {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: url("/images/frame_sura.png") no-repeat center;
+  background: url("/images/frame_sura-light-mode.webp") no-repeat center;
   background-size: contain;
   font-family: hafs, "Times New Roman", serif;
   font-size: 20px;
@@ -1843,8 +1844,8 @@ button {
   align-items: center;
   gap: 8px;
   color: #59615a;
-  background: #f7f8f5;
-  border: 1px solid #e4e6df;
+  background: transparent;
+  border: 1px solid transparent;
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
@@ -2011,8 +2012,8 @@ button {
 }
 .app-shell[data-theme="dark"] .theme-switch {
   color: #e4e8e3;
-  background: #292f2a;
-  border-color: #465047;
+  background: transparent;
+  border-color: transparent;
 }
 .app-shell[data-theme="dark"] .quran-page {
   color: #e6e2d7;
@@ -2027,6 +2028,15 @@ button {
   background: #292e28;
   border-color: #3a4039;
 }
+.app-shell[data-theme="dark"] .quran-page-margin-marker {
+  background: url("/images/frame_hezb-dark-mode.webp") center / contain
+    no-repeat;
+}
+.app-shell[data-theme="dark"] .quran-page-margin-marker-sajdah,
+.app-shell[data-theme="dark"] .quran-page-margin-marker-saktah {
+  background-image: url("/images/frame_sujdah-dark-mode.webp");
+  background-position: bottom center;
+}
 .app-shell[data-theme="dark"] .quran-page-margin-marker,
 .app-shell[data-theme="dark"] .quran-page-margin-marker-text {
   color: #d1d5d1;
@@ -2038,9 +2048,8 @@ button {
   color: #e7e4dc;
 }
 .app-shell[data-theme="dark"] .sura-heading-frame {
-  background: #293a30;
-  border: 1px solid #465c4b;
-  border-radius: 6px;
+  background: url("/images/frame_sura-dark-mode.webp") no-repeat center;
+  background-size: contain;
 }
 .app-shell[data-theme="dark"] .aya:hover,
 .app-shell[data-theme="dark"] .aya.aya-hovered,
@@ -2052,6 +2061,9 @@ button {
 }
 .app-shell[data-theme="dark"] .internal-sign .ayaNumber {
   color: #e7e4dc;
+}
+.app-shell[data-theme="dark"] .hezb-sign {
+  color: #fff;
 }
 .app-shell[data-theme="dark"] .translation-line,
 .app-shell[data-theme="dark"] .translation-basmala,
@@ -2154,6 +2166,9 @@ button {
   .app-shell[data-theme="dark"] .quran-page-margin-rail,
   .app-shell[data-theme="dark"] .quran-frame {
     background: transparent;
+  }
+  .app-shell[data-theme="dark"] .quran-page-content .quran-page-margin-marker {
+    background: none;
   }
   .app-shell[data-theme="dark"] .quran-page {
     box-shadow: none;
