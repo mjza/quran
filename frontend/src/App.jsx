@@ -20,12 +20,12 @@ import {
 } from "./i18n.js";
 
 const EDITIONS = [
-  ["quran_text_uthmani", "Uthmani"],
-  ["quran_text_uthmani_min", "Uthmani (compact)"],
-  ["quran_text_simple", "Simple"],
-  ["quran_text_simple_clean", "Simple (clean)"],
-  ["quran_text_simple_min", "Simple (compact)"],
-  ["quran_text_simple_plain", "Simple (plain)"],
+  ["quran_text_uthmani", "Uthmani Diacritics"],
+  ["quran_text_uthmani_min", "Uthmani (Reduced diacritics)"],
+  ["quran_text_simple", "Simple Diacritics"],
+  ["quran_text_simple_clean", "Simple (No diacritics)"],
+  ["quran_text_simple_min", "Simple (Reduced diacritics)"],
+  ["quran_text_simple_plain", "Simple (Full diacritics)"],
 ];
 const HEZB_PORTION_FRACTIONS = ["", "\u00BC", "\u00BD", "\u00BE"];
 const PAGE_NAVIGATION_CLICK_COOLDOWN_MS = 500;
@@ -3144,9 +3144,7 @@ function App() {
       <main
         className={`workspace${
           isRtlLanguage(uiLanguage) ? " workspace-rtl" : ""
-        }${
-          mobilePanel ? ` mobile-view-${mobilePanel}` : ""
-        }`}
+        }${mobilePanel ? ` mobile-view-${mobilePanel}` : ""}`}
       >
         <aside
           id="mobile-control-panel"
@@ -3405,8 +3403,8 @@ function App() {
               emptyMessage={t("No results found.")}
               options={EDITIONS.map(([value, label]) => ({
                 value,
-                label,
-                searchText: `${label} ${value}`,
+                label: t(label),
+                searchText: `${t(label)} ${label} ${value}`,
               }))}
               onChange={setEdition}
             />
