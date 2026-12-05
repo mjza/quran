@@ -2102,21 +2102,14 @@ function App() {
       if (wasDesktopViewport) {
         setMobilePanel(searchHasSubmittedRef.current ? "search" : null);
       }
-      if (
-        translationDisplay === "hover" ||
-        translationDisplay === "fixed"
-      ) {
+      if (translationDisplay === "hover" || translationDisplay === "fixed") {
         setTranslationDisplay("none");
       } else if (showTranslationOnEntirePage) {
         setMobileReaderView("translation");
         setTranslationDisplay("none");
       }
     }
-  }, [
-    isDesktopViewport,
-    showTranslationOnEntirePage,
-    translationDisplay,
-  ]);
+  }, [isDesktopViewport, showTranslationOnEntirePage, translationDisplay]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -3245,16 +3238,6 @@ function App() {
                 />
                 <span>Hide translation</span>
               </label>
-              <label className="check-row translation-display-option mobile-translation-option-hidden">
-                <input
-                  type="radio"
-                  name="translation-display"
-                  value="fixed"
-                  checked={showFixedTranslation}
-                  onChange={() => setTranslationDisplay("fixed")}
-                />
-                <span>Fixed translation box</span>
-              </label>
               <label className="check-row translation-display-option">
                 <input
                   type="radio"
@@ -3264,6 +3247,16 @@ function App() {
                   onChange={() => setTranslationDisplay("inline")}
                 />
                 <span>Show inline translation</span>
+              </label>
+              <label className="check-row translation-display-option mobile-translation-option-hidden">
+                <input
+                  type="radio"
+                  name="translation-display"
+                  value="fixed"
+                  checked={showFixedTranslation}
+                  onChange={() => setTranslationDisplay("fixed")}
+                />
+                <span>Show fixed translation box</span>
               </label>
               <label className="check-row translation-display-option mobile-translation-option-hidden">
                 <input
