@@ -816,6 +816,9 @@ button {
   font-size: 0.91em;
   white-space: nowrap; /* prevent its text from breaking onto a second line */
 }
+.quran-font-saleem .ayaNumber {
+  font-family: hafs;
+}
 .aya-end-token {
   white-space: nowrap;
 }
@@ -868,6 +871,9 @@ button {
   text-align: justify;
   text-align-last: justify;
   white-space: nowrap;
+}
+.quran-font-saleem .arabic-line {
+  text-justify: inter-word;
 }
 .arabic-line.last-in-stream:not(.arabic-tatweel-justified),
 .translation-line.last-in-stream:not(.translation-extended) {

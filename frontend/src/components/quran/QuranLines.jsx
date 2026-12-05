@@ -1247,7 +1247,7 @@ export function QuranLines({
     }
 
     const displayTokens =
-      line.kind === "arabic" && lineMaps
+      line.kind === "arabic" && lineMaps && quranFont !== "saleem"
         ? addLineTatweel(
             line.tokens,
             lineMaps.arabicTokenWidths,
@@ -1457,7 +1457,12 @@ export function QuranLines({
             </div>
           ))}
       </div>
-      <div className="quran-text" style={translationStyle}>
+      <div
+        className={`quran-text${
+          quranFont === "saleem" ? " quran-font-saleem" : ""
+        }`}
+        style={translationStyle}
+      >
         {lineMaps && output}
         {!showTranslation && showTranslationAtEnd && renderTranslationAtEnd()}
       </div>
