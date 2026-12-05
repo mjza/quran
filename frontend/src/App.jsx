@@ -100,6 +100,9 @@ function App() {
   const showFixedTranslation = translationDisplay === "fixed";
   const showTranslationOnEntirePage = translationDisplay === "page";
   const [showSigns, setShowSigns] = useState(savedPreferences.showSigns);
+  const [showArabicSuraNames, setShowArabicSuraNames] = useState(
+    savedPreferences.showArabicSuraNames,
+  );
   const [playTranslation, setPlayTranslation] = useState(
     savedPreferences.playTranslation,
   );
@@ -212,6 +215,7 @@ function App() {
           isDarkMode,
           uiLanguage,
           showSigns,
+          showArabicSuraNames,
           playTranslation,
           fontScale,
           audioVolume,
@@ -230,6 +234,7 @@ function App() {
     isDarkMode,
     uiLanguage,
     showSigns,
+    showArabicSuraNames,
     playTranslation,
     fontScale,
     audioVolume,
@@ -524,6 +529,8 @@ function App() {
     isRtlLanguage,
     uiLanguage,
     suras,
+    showArabicSuraNames,
+    setShowArabicSuraNames,
     currentSura,
     navigate,
     submitLocation,

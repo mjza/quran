@@ -15,6 +15,7 @@ export function readSavedPreferences() {
     isDarkMode: false,
     uiLanguage: "en",
     showSigns: true,
+    showArabicSuraNames: true,
     playTranslation: false,
     fontScale: 1,
     audioVolume: 1,
@@ -65,6 +66,10 @@ export function readSavedPreferences() {
         typeof saved.showSigns === "boolean"
           ? saved.showSigns
           : defaults.showSigns,
+      showArabicSuraNames:
+        typeof saved.showArabicSuraNames === "boolean"
+          ? saved.showArabicSuraNames
+          : defaults.showArabicSuraNames,
       playTranslation:
         typeof saved.playTranslation === "boolean"
           ? saved.playTranslation
