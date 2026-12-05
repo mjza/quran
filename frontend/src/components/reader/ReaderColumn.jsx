@@ -33,7 +33,7 @@ export function ReaderColumn(props) {
             </div>
           )}
           <QuranReaderPage {...quranPageProps} />
-          {showFixedTranslation && isDesktopViewport && (
+          {!searchHasSubmitted && showFixedTranslation && isDesktopViewport && (
             <FixedTranslationBox
               containerRef={readerColumnRef}
               location={location}
