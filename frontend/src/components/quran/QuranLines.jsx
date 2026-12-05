@@ -736,6 +736,7 @@ export function QuranLines({
   showSigns,
   juzStarts,
   fontScale,
+  quranFont,
   pageNumber,
   location,
   playingTranslation,
@@ -765,7 +766,10 @@ export function QuranLines({
     }
     return groups;
   }, [streams.translationTokens]);
-  const fontStyle = { "--arabic-scale": fontScale };
+  const fontStyle = {
+    "--arabic-scale": fontScale,
+    "--quran-font-family": quranFont,
+  };
   const translationStyle = {
     ...fontStyle,
     "--translation-font-family":
@@ -915,6 +919,7 @@ export function QuranLines({
     streams,
     showTranslation,
     fontScale,
+    quranFont,
     pageNumber,
     isDesktopViewport,
     translation?.id,

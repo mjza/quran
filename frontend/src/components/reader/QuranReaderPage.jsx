@@ -32,6 +32,7 @@ export function QuranReaderPage(props) {
     suras,
     juzStarts,
     fontScale,
+    quranFont,
     navigate,
     navigateOnKeyDown,
     arabicNumber,
@@ -150,6 +151,7 @@ export function QuranReaderPage(props) {
                           showSigns={showSigns}
                           juzStarts={juzStarts}
                           fontScale={fontScale}
+                          quranFont={quranFont}
                           pageNumber={reader.page.number}
                           location={location}
                           playingTranslation={

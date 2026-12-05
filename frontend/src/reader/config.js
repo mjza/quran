@@ -9,6 +9,14 @@ export const EDITIONS = [
   ["quran_text_simple_plain", "Simple (Full diacritics)"],
 ];
 
+export const QURAN_FONTS = [
+  { value: "hafs", label: "Hafs" },
+  { value: "naskh", label: "Naskh" },
+  { value: "me_quran", label: "Me Quran" },
+  { value: "saleem", label: "Saleem" },
+  { value: "scheherazade", label: "Scheherazade" },
+];
+
 export const READER_PREFERENCES_KEY = "al-mubin-reader-preferences";
 export const TRANSLATION_DISPLAY_OPTIONS = [
   "none",

@@ -398,6 +398,26 @@ button {
   src: url("/fonts/hafs/hafs.woff2") format("woff2");
   font-display: swap;
 }
+@font-face {
+  font-family: naskh;
+  src: url("/fonts/naskh/naskh.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: me_quran;
+  src: url("/fonts/me_quran/me_quran.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: saleem;
+  src: url("/fonts/saleem/saleem.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: scheherazade;
+  src: url("/fonts/scheherazade/scheherazade.woff2") format("woff2");
+  font-display: swap;
+}
 
 .quran-page {
   width: min(100%, 700px);
@@ -741,7 +761,8 @@ button {
   padding: 6px 46px 15px;
   color: #171a16;
   direction: rtl;
-  font-family: hafs, "Traditional Arabic", "Times New Roman", serif;
+  font-family: var(--quran-font-family, hafs), "Traditional Arabic",
+    "Times New Roman", serif;
   font-size: calc(23px * var(--arabic-scale));
   line-height: 2.2;
   text-align: justify;
@@ -787,7 +808,7 @@ button {
 }
 .ayaNumber {
   color: inherit;
-  font-family: hafs;
+  font-family: var(--quran-font-family, hafs);
   font-size: 0.91em;
   white-space: nowrap; /* prevent its text from breaking onto a second line */
 }

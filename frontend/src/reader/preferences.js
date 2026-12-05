@@ -1,6 +1,7 @@
 import { hasUiTranslation } from "../i18n.js";
 import {
   EDITIONS,
+  QURAN_FONTS,
   READER_PREFERENCES_KEY,
   TRANSLATION_DISPLAY_OPTIONS,
 } from "./config.js";
@@ -18,6 +19,7 @@ export function readSavedPreferences() {
     showArabicSuraNames: true,
     playTranslation: false,
     fontScale: 1,
+    quranFont: QURAN_FONTS[0].value,
     audioVolume: 1,
     playbackRate: 1,
   };
@@ -80,6 +82,9 @@ export function readSavedPreferences() {
         saved.fontScale <= 1.5
           ? saved.fontScale
           : defaults.fontScale,
+      quranFont: QURAN_FONTS.some((font) => font.value === saved.quranFont)
+        ? saved.quranFont
+        : defaults.quranFont,
       audioVolume:
         typeof saved.audioVolume === "number" &&
         saved.audioVolume >= 0 &&

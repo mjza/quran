@@ -107,6 +107,7 @@ function App() {
     savedPreferences.playTranslation,
   );
   const [fontScale, setFontScale] = useState(savedPreferences.fontScale);
+  const [quranFont, setQuranFont] = useState(savedPreferences.quranFont);
   const [pageInput, setPageInput] = useState("1");
   const [isPageInputFocused, setIsPageInputFocused] = useState(false);
   const [error, setError] = useState("");
@@ -218,6 +219,7 @@ function App() {
           showArabicSuraNames,
           playTranslation,
           fontScale,
+          quranFont,
           audioVolume,
           playbackRate,
         }),
@@ -237,6 +239,7 @@ function App() {
     showArabicSuraNames,
     playTranslation,
     fontScale,
+    quranFont,
     audioVolume,
     playbackRate,
   ]);
@@ -579,6 +582,8 @@ function App() {
     showTranslationOnEntirePage,
     fontScale,
     setFontScale,
+    quranFont,
+    setQuranFont,
     reciter,
     setReciter,
     reciters,
@@ -698,6 +703,7 @@ function App() {
     suras,
     juzStarts,
     fontScale,
+    quranFont,
     navigate,
     navigateOnKeyDown,
     arabicNumber,

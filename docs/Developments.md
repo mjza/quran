@@ -16,10 +16,10 @@ After it finishes, close and reopen your terminal so Windows recognizes the clou
 1. Open a second terminal window and run:
 
 ```bash
-   cloudflared tunnel --url http://localhost:3000
+   cloudflared tunnel --url http://localhost:5173
 ```
 
-(Replace `3000` with your actual dev server port.)
+(Replace `5173` with your actual dev server port.)
 
 ## 3. Open the URL on your phone
 
@@ -32,7 +32,7 @@ After it finishes, close and reopen your terminal so Windows recognizes the clou
 Because Quick Tunnels are public on the internet while running, you can restrict access so only your email receives a login PIN:
 
 ```bash
-cloudflared tunnel --url http://localhost:3000 --allowed-mail your-email@example.com
+cloudflared tunnel --url http://localhost:5173 --allowed-mail your-email@example.com
 ```
 
 ### 5. Troubleshooting: "Invalid Host Header" error

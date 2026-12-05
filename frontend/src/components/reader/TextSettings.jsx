@@ -1,4 +1,5 @@
 import { Dropdown } from "../controls/Dropdown.jsx";
+import { QURAN_FONTS } from "../../reader/config.js";
 
 export function TextSettings(props) {
   const {
@@ -25,6 +26,8 @@ export function TextSettings(props) {
     showTranslationOnEntirePage,
     fontScale,
     setFontScale,
+    quranFont,
+    setQuranFont,
   } = props;
   return (
     <>
@@ -144,6 +147,23 @@ export function TextSettings(props) {
                 <span>{t("Show translation on entire page")}</span>
               </label>
             </fieldset>
+
+            <label className="field-label" htmlFor="quran-font-select">
+              {t("Quran font")}
+            </label>
+            <Dropdown
+              id="quran-font-select"
+              value={quranFont}
+              label={t("Quran font")}
+              searchPlaceholder={t("Search")}
+              emptyMessage={t("No results found.")}
+              options={QURAN_FONTS.map(({ value, label }) => ({
+                value,
+                label: t(label),
+                searchText: `${t(label)} ${label} ${value}`,
+              }))}
+              onChange={setQuranFont}
+            />
 
             <div className="font-size-control">
               <span className="field-label">{t("Text size")}</span>
