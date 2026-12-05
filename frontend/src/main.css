@@ -860,6 +860,7 @@ button {
   inset: 0 0 auto;
   visibility: hidden;
   pointer-events: none;
+  text-align: start;
 }
 .arabic-line {
   line-height: 2.2;
