@@ -2058,6 +2058,7 @@ function FixedTranslationBox({
   location,
   translation,
   verse,
+  isRtl,
   onClose,
   t,
 }) {
@@ -2102,12 +2103,16 @@ function FixedTranslationBox({
       const containerRect = container.getBoundingClientRect();
       const pageRect = page.getBoundingClientRect();
       const nextPosition = {
-        left: pageRect.right - containerRect.left + 12,
+        side: isRtl ? "right" : "left",
+        offset: isRtl
+          ? containerRect.right - pageRect.left + 12
+          : pageRect.right - containerRect.left + 12,
         top: wordRect.top - containerRect.top,
       };
       setPosition((current) =>
         current &&
-        Math.abs(current.left - nextPosition.left) < 0.1 &&
+        current.side === nextPosition.side &&
+        Math.abs(current.offset - nextPosition.offset) < 0.1 &&
         Math.abs(current.top - nextPosition.top) < 0.1
           ? current
           : nextPosition,
@@ -2133,7 +2138,14 @@ function FixedTranslationBox({
       observer.disconnect();
       window.removeEventListener("resize", updatePosition);
     };
-  }, [containerRef, location.sura, location.aya, verse, translation?.id]);
+  }, [
+    containerRef,
+    location.sura,
+    location.aya,
+    verse,
+    translation?.id,
+    isRtl,
+  ]);
 
   if (!verse?.translation || !position) {
     return null;
@@ -2145,7 +2157,7 @@ function FixedTranslationBox({
       lang={translation?.languageCode || "fa"}
       dir={translation?.direction || "rtl"}
       style={{
-        left: `${position.left}px`,
+        [position.side]: `${position.offset}px`,
         top: `${position.top}px`,
         "--translation-font-family":
           translation?.fontList.join(", ") || '"Segoe UI", Tahoma, sans-serif',
@@ -2153,7 +2165,7 @@ function FixedTranslationBox({
       aria-label={t("Fixed translation")}
       aria-live="polite"
     >
-      <div className="fixed-translation-heading">
+      <div className="fixed-translation-heading" dir={isRtl ? "rtl" : "ltr"}>
         <strong>{translation?.name || "Translation"}</strong>
         <span>
           {verse.sura}:{verse.aya}
@@ -3570,7 +3582,7 @@ function App() {
               />
               <span>{t("Play translation audio after each aya")}</span>
             </label>
-            <div className="audio-player">
+            <div className="audio-player" dir="ltr">
               <button
                 className="audio-control-button"
                 type="button"
@@ -4280,6 +4292,7 @@ function App() {
               location={location}
               translation={selectedTranslation}
               verse={fixedTranslationVerse}
+              isRtl={isRtlLanguage(uiLanguage)}
               onClose={() => setTranslationDisplay("none")}
               t={t}
             />

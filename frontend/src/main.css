@@ -1112,6 +1112,7 @@ button {
   display: flex;
   align-items: center;
   gap: 3px;
+  direction: ltr;
   background: #f1f3f4;
   border-radius: 999px;
   container-type: inline-size;
