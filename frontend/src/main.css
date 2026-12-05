@@ -241,6 +241,7 @@ button {
   min-width: 0;
   flex: 1;
   overflow: hidden;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -249,11 +250,11 @@ button {
   font-size: 10px;
 }
 .flag-select-menu {
-  position: absolute;
+  position: fixed;
   z-index: 20;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
   padding: 5px;
   background: #fff;
   border: 1px solid #e4e6df;
@@ -277,7 +278,9 @@ button {
 }
 .flag-select-options {
   display: flex;
+  min-height: 0;
   max-height: 240px;
+  flex: 1 1 auto;
   flex-direction: column;
   overflow-y: auto;
 }

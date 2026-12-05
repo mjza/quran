@@ -162,8 +162,10 @@ function FlagSelect({
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [menuPosition, setMenuPosition] = useState(null);
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const searchRef = useRef(null);
   const optionRefs = useRef([]);
   const selectedOption = options.find((option) => option.value === value);
@@ -171,6 +173,46 @@ function FlagSelect({
     option.searchText.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   );
   const listboxId = `${id}-listbox`;
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      setMenuPosition(null);
+      return;
+    }
+
+    const updateMenuPosition = () => {
+      const trigger = triggerRef.current;
+      const menu = menuRef.current;
+      if (!trigger || !menu) {
+        return;
+      }
+
+      const triggerRect = trigger.getBoundingClientRect();
+      const menuHeight = menu.getBoundingClientRect().height;
+      const spaceBelow = Math.max(
+        0,
+        window.innerHeight - triggerRect.bottom - 12,
+      );
+      const spaceAbove = Math.max(0, triggerRect.top - 12);
+      const opensAbove = spaceBelow < menuHeight && spaceAbove > spaceBelow;
+
+      setMenuPosition({
+        left: triggerRect.left,
+        width: triggerRect.width,
+        top: opensAbove ? "auto" : triggerRect.bottom + 4,
+        bottom: opensAbove ? window.innerHeight - triggerRect.top + 4 : "auto",
+        maxHeight: opensAbove ? spaceAbove : spaceBelow,
+      });
+    };
+
+    updateMenuPosition();
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
+    return () => {
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -185,7 +227,7 @@ function FlagSelect({
     };
 
     document.addEventListener("pointerdown", closeOnOutsideClick);
-    searchRef.current?.focus();
+    searchRef.current?.focus({ preventScroll: true });
     return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [isOpen]);
 
@@ -274,7 +316,11 @@ function FlagSelect({
         </span>
       </button>
       {isOpen && (
-        <div className="flag-select-menu">
+        <div
+          className="flag-select-menu"
+          ref={menuRef}
+          style={menuPosition}
+        >
           <input
             className="flag-select-search"
             ref={searchRef}
