@@ -44,7 +44,13 @@ export function AudioRepeatControl({
         aria-label={`${t("Repeat aya")}, ${repeatLabel}`}
         title={t("Repeat aya")}
       >
-        {repeatLabel}
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.5 7.5A7.5 7.5 0 0 0 6 7" />
+          <path d="M6 7V4.5M6 7h2.5" />
+          <path d="M5.5 16.5A7.5 7.5 0 0 0 18 17" />
+          <path d="M18 17v2.5M18 17h-2.5" />
+        </svg>
+        <span className="audio-repeat-label">{repeatLabel}</span>
       </summary>
       <div className="audio-volume-popover audio-repeat-popover">
         <div className="audio-slider-heading">

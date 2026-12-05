@@ -63,7 +63,12 @@ export function AudioSpeedControl({
         aria-label={`${t("Playback speed")}, ${rateLabel}`}
         title={t("Playback speed")}
       >
-        {rateLabel}
+        <svg viewBox="0 0 24 18" aria-hidden="true">
+          <path d="M4 17a8 8 0 0 1 16 0" />
+          <path d="m6.3 11.3 1.4 1.4M12 8v2M17.7 11.3l-1.4 1.4" />
+          <path d="m12 16 3.5-4.5" />
+        </svg>
+        <span className="audio-speed-label">{rateLabel}</span>
       </summary>
       <div className="audio-volume-popover audio-speed-popover">
         <div className="audio-slider-heading">

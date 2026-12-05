@@ -13,11 +13,28 @@
 }
 
 .audio-repeat-button {
+  position: relative;
   width: 28px;
   flex-basis: 28px;
   color: #5f666b;
-  font-size: 10px;
   white-space: nowrap;
+}
+
+.audio-repeat-button svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.audio-repeat-label {
+  position: absolute;
+  font-size: 8px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .audio-repeat-popover {
