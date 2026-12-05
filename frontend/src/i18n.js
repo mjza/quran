@@ -123,6 +123,8 @@ const translations = {
     "Sura number": "رقم السورة",
     "Aya number": "رقم الآية",
     "results in": "نتيجة في",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "النتائج من {{x}} إلى {{y}} من إجمالي {{total}} نتيجة",
     ayas: "آيات",
     of: "من",
     "Searching…": "جارٍ البحث…",
@@ -212,6 +214,8 @@ const translations = {
     "Sura number": "সূরা নম্বর",
     "Aya number": "আয়াত নম্বর",
     "results in": "টি ফলাফল,",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "{{total}}টি ফলাফলের মধ্যে {{x}} থেকে {{y}}টি ফলাফল",
     ayas: "টি আয়াতে",
     of: "এর",
     "Searching…": "খোঁজা হচ্ছে…",
@@ -305,6 +309,8 @@ const translations = {
     "Sura number": "Sure-Nummer",
     "Aya number": "Versnummer",
     "results in": "Ergebnisse in",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Ergebnisse {{x}}–{{y}} von insgesamt {{total}} Ergebnissen",
     ayas: "Versen",
     of: "von",
     "Searching…": "Suche läuft…",
@@ -399,6 +405,8 @@ const translations = {
     "Sura number": "Número de sura",
     "Aya number": "Número de aleya",
     "results in": "resultados en",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Resultados {{x}}–{{y}} de {{total}} resultados",
     ayas: "aleyas",
     of: "de",
     "Searching…": "Buscando…",
@@ -492,6 +500,8 @@ const translations = {
     "Sura number": "شماره سوره",
     "Aya number": "شماره آیه",
     "results in": "نتیجه در",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "نتایج {{x}} تا {{y}} از {{total}} نتیجه",
     ayas: "آیه",
     of: "از",
     "Searching…": "در حال جستجو…",
@@ -582,6 +592,8 @@ const translations = {
     "Sura number": "Numéro de sourate",
     "Aya number": "Numéro de verset",
     "results in": "résultats dans",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Résultats {{x}}–{{y}} sur {{total}} résultats",
     ayas: "versets",
     of: "sur",
     "Searching…": "Recherche en cours…",
@@ -676,6 +688,8 @@ const translations = {
     "Sura number": "सूरह संख्या",
     "Aya number": "आयत संख्या",
     "results in": "परिणाम,",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "कुल {{total}} परिणामों में से {{x}} से {{y}} तक के परिणाम",
     ayas: "आयतों में",
     of: "में से",
     "Searching…": "खोज जारी है…",
@@ -768,6 +782,8 @@ const translations = {
     "Sura number": "Nomor surah",
     "Aya number": "Nomor ayat",
     "results in": "hasil dalam",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Hasil {{x}}–{{y}} dari total {{total}} hasil",
     ayas: "ayat",
     of: "dari",
     "Searching…": "Sedang mencari…",
@@ -860,6 +876,8 @@ const translations = {
     "Sura number": "Номер суры",
     "Aya number": "Номер аята",
     "results in": "результатов в",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Результаты с {{x}} по {{y}} из {{total}}",
     ayas: "аятах",
     of: "из",
     "Searching…": "Идёт поиск…",
@@ -953,6 +971,8 @@ const translations = {
     "Sura number": "Sure numarası",
     "Aya number": "Ayet numarası",
     "results in": "sonuç,",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "{{total}} sonuç içinde {{x}}–{{y}} arası",
     ayas: "ayette",
     of: "/",
     "Searching…": "Aranıyor…",
@@ -1043,6 +1063,8 @@ const translations = {
     "Sura number": "سورت نمبر",
     "Aya number": "آیت نمبر",
     "results in": "نتائج،",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "کل {{total}} نتائج میں سے {{x}} سے {{y}} تک کے نتائج",
     ayas: "آیات میں",
     of: "میں سے",
     "Searching…": "تلاش جاری ہے…",
@@ -1199,6 +1221,8 @@ const translations = {
     "Sura number": "Numero della sura",
     "Aya number": "Numero dell'aya",
     "results in": "risultati in",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Risultati da {{x}} a {{y}} di {{total}} risultati",
     ayas: "versetti",
     of: "di",
     "Searching…": "Ricerca in corso…",
@@ -1289,6 +1313,8 @@ const translations = {
     "Sura number": "スーラ番号",
     "Aya number": "アーヤ番号",
     "results in": "件、",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "{{total}}件中 {{x}}～{{y}}件を表示",
     ayas: "節",
     of: "中",
     "Searching…": "検索中…",
@@ -1383,6 +1409,8 @@ const translations = {
     "Sura number": "Soeranummer",
     "Aya number": "Ayanummer",
     "results in": "resultaten in",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Resultaten {{x}}–{{y}} van {{total}} resultaten",
     ayas: "aya's",
     of: "van",
     "Searching…": "Bezig met zoeken…",
@@ -1477,6 +1505,8 @@ const translations = {
     "Sura number": "Número da surata",
     "Aya number": "Número da aya",
     "results in": "resultados em",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "Resultados {{x}}–{{y}} de {{total}} resultados",
     ayas: "versículos",
     of: "de",
     "Searching…": "Pesquisando…",
@@ -1566,6 +1596,8 @@ const translations = {
     "Sura number": "章号",
     "Aya number": "节号",
     "results in": "条结果，",
+    "Results {{x}} to {{y}} of {{total}} results":
+      "共 {{total}} 条结果，显示第 {{x}} 至 {{y}} 条",
     ayas: "节",
     of: "的",
     "Searching…": "正在搜索…",
@@ -1577,8 +1609,13 @@ const translations = {
   },
 };
 
-export function translateUi(language, text) {
-  return translations[language]?.[text] || text;
+export function translateUi(language, text, variables = {}) {
+  const translatedText = translations[language]?.[text] || text;
+  return translatedText.replace(/\{\{(\w+)\}\}/g, (placeholder, name) =>
+    Object.prototype.hasOwnProperty.call(variables, name)
+      ? String(variables[name])
+      : placeholder,
+  );
 }
 
 export function hasUiTranslation(language) {

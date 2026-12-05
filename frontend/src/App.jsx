@@ -44,7 +44,7 @@ function App() {
   const [uiLanguage, setUiLanguage] = useState(() =>
     readUiLanguage(savedPreferences.uiLanguage),
   );
-  const t = (text) => translateUi(uiLanguage, text);
+  const t = (text, variables) => translateUi(uiLanguage, text, variables);
   const numberFormatter = useMemo(() => {
     const numberingSystem = NUMBERING_SYSTEMS[uiLanguage];
     const locale = numberingSystem
@@ -623,6 +623,7 @@ function App() {
     searchPageCount,
     changeSearchPage,
     searchPage,
+    SEARCH_PAGE_SIZE,
   };
   const desktopSearchProps = {
     t,
@@ -638,6 +639,7 @@ function App() {
     searchResults,
     searchPage,
     suras,
+    showArabicSuraNames,
     navigate,
     setSearchHasSubmitted,
     setMobilePanel,
@@ -704,6 +706,13 @@ function App() {
   };
   const mobileReaderHeaderProps = {
     t,
+    mobilePanel,
+    searchQuery,
+    updateSearchQuery,
+    searchQuran,
+    isSearching,
+    isRtlLanguage,
+    uiLanguage,
     currentSuraHeader,
     openMobileNavigation,
     changePage,

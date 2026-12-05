@@ -488,7 +488,7 @@ button {
 }
 .desktop-search-result-number {
   padding-top: 1px;
-  color: #71806e;
+  color: #657365;
   font-size: 12px;
   text-align: center;
 }
@@ -1257,6 +1257,32 @@ button {
     border-bottom: 1px solid #d8d1b8;
     direction: ltr;
   }
+  .mobile-reader-search-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mobile-header-search-form,
+  .mobile-header-search-form .location-fields {
+    width: 100%;
+    margin: 0;
+  }
+  .mobile-header-search-form .location-fields {
+    gap: 8px;
+  }
+  .mobile-header-search-form input {
+    min-height: 40px;
+  }
+  .mobile-header-search-button {
+    width: 44px;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+  .mobile-header-search-button svg {
+    width: 20px;
+    height: 20px;
+  }
   .mobile-reader-sura,
   .mobile-reader-juz {
     min-width: 0;
@@ -1525,7 +1551,7 @@ button {
     margin-top: 0;
   }
   .mobile-search-form {
-    margin-bottom: 14px;
+    display: none;
   }
   .mobile-search-form .location-fields {
     align-items: stretch;
@@ -1537,6 +1563,8 @@ button {
   .mobile-search-status {
     color: #687268;
     font-size: 12px;
+    margin-top: 0;
+    text-align: center;
   }
   .mobile-search-results {
     display: grid;
@@ -1552,6 +1580,17 @@ button {
     border: 1px solid var(--line);
     border-radius: 8px;
     text-align: start;
+  }
+  .mobile-search-result-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+  }
+  .mobile-search-result-number {
+    flex: 0 0 20px;
+    color: #657365;
+    font-size: 12px;
+    text-align: center;
   }
   .mobile-search-result-location {
     color: #657365;
@@ -1573,7 +1612,9 @@ button {
     line-height: 1.6;
   }
   .mobile-search-pagination {
-    margin-top: 12px;
+    margin-bottom: 1px;
+    border-top: none;
+    padding-top: 0px;
   }
   .quran-page-margin-marker-mobile-only {
     display: grid;
@@ -1869,7 +1910,7 @@ button {
   /*background: #202520;*/
   background: transparent;
   border-color: #39413b;
-  box-shadow: 0 4px 14px #0003;
+  /*box-shadow: 0 4px 14px #0003;*/
 }
 .app-shell[data-theme="dark"] .field-label,
 .app-shell[data-theme="dark"] .check-row,
@@ -1925,11 +1966,13 @@ button {
   background: #39413b;
 }
 .app-shell[data-theme="dark"] .font-size-control button,
-.app-shell[data-theme="dark"] .search-results-pagination button,
 .app-shell[data-theme="dark"] .mobile-navigation-tabs button {
   color: #c4ccc5;
   background: #29312b;
   border-color: #465047;
+}
+.app-shell[data-theme="dark"] .search-results-pagination button {
+  color: #c4ccc5;
 }
 .app-shell[data-theme="dark"]
   .mobile-navigation-tabs
@@ -2038,8 +2081,10 @@ button {
 .app-shell[data-theme="dark"] .search-results-query,
 .app-shell[data-theme="dark"] .search-results-message,
 .app-shell[data-theme="dark"] .desktop-search-result-location,
+.app-shell[data-theme="dark"] .desktop-search-result-number,
 .app-shell[data-theme="dark"] .desktop-search-result-translation,
 .app-shell[data-theme="dark"] .mobile-search-result-location,
+.app-shell[data-theme="dark"] .mobile-search-result-number,
 .app-shell[data-theme="dark"] .mobile-search-result-translation,
 .app-shell[data-theme="dark"] .search-results-pagination {
   color: #adb7ae;
