@@ -3853,7 +3853,7 @@ function App() {
             {searchHasSubmitted && !isSearching && !searchError && (
               <p className="mobile-search-status" role="status">
                 {searchResults.length
-                  ? `${searchTotalResults} ${t("results in")} ${searchTotalAyas} ${t("ayas")}`
+                  ? `${numberFormatter.format(searchTotalResults)} ${t("results in")} ${numberFormatter.format(searchTotalAyas)} ${t("ayas")}`
                   : t("No results found.")}
               </p>
             )}
@@ -3874,11 +3874,13 @@ function App() {
                     }}
                   >
                     <span className="mobile-search-result-location">
-                      {resultSura?.arabicName || arabicNumber(result.sura)}
+                      {resultSura?.arabicName ||
+                        numberFormatter.format(result.sura)}
                       {" · "}
-                      {result.sura}:{result.aya}
+                      {numberFormatter.format(result.sura)}:
+                      {numberFormatter.format(result.aya)}
                       {` · ${t("Page")} `}
-                      {result.page}
+                      {numberFormatter.format(result.page)}
                     </span>
                     <span
                       className="mobile-search-result-arabic"
@@ -3920,10 +3922,11 @@ function App() {
                   aria-label={t("Previous search results")}
                   title={t("Previous")}
                 >
-                  ◄
+                  {isRtlLanguage(uiLanguage) ? "►" : "◄"}
                 </button>
                 <span>
-                  Page {searchPage} of {searchPageCount}
+                  {t("Page")} {numberFormatter.format(searchPage)} {t("of")}{" "}
+                  {numberFormatter.format(searchPageCount)}
                 </span>
                 <button
                   type="button"
@@ -3932,7 +3935,7 @@ function App() {
                   aria-label={t("Next search results")}
                   title={t("Next")}
                 >
-                  ►
+                  {isRtlLanguage(uiLanguage) ? "◄" : "►"}
                 </button>
               </nav>
             )}
@@ -3947,10 +3950,11 @@ function App() {
           {isDesktopViewport && searchHasSubmitted && (
             <section
               className="quran-page desktop-search-page"
-              aria-label="Search results"
+              aria-label={t("Search results")}
+              dir={isRtlLanguage(uiLanguage) ? "rtl" : "ltr"}
             >
               <header className="quran-page-header search-results-page-header">
-                <strong>Search results</strong>
+                <strong>{t("Search results")}</strong>
               </header>
               <div
                 className="search-results-content"
@@ -3963,8 +3967,8 @@ function App() {
                 <div className="search-results-summary-row">
                   <p className="search-results-summary" role="status">
                     {isSearching
-                      ? "Searching…"
-                      : `${searchTotalResults} results in ${searchTotalAyas} ayas`}
+                      ? t("Searching…")
+                      : `${numberFormatter.format(searchTotalResults)} ${t("results in")} ${numberFormatter.format(searchTotalAyas)} ${t("ayas")}`}
                   </p>
                   <span className="search-results-query" dir="auto">
                     {searchQuery}
@@ -3979,7 +3983,9 @@ function App() {
                   </p>
                 )}
                 {!isSearching && !searchError && searchTotalResults === 0 && (
-                  <p className="search-results-message">No results found.</p>
+                  <p className="search-results-message">
+                    {t("No results found.")}
+                  </p>
                 )}
                 {!isSearching && !searchError && searchResults.length > 0 && (
                   <div className="desktop-search-results">
@@ -3994,7 +4000,7 @@ function App() {
                           className="desktop-search-result"
                           type="button"
                           key={`${result.sura}:${result.aya}`}
-                          aria-label={`Open search result ${rowNumber}, ${result.sura}:${result.aya}`}
+                          aria-label={`${t("Open search result")} ${numberFormatter.format(rowNumber)}, ${numberFormatter.format(result.sura)}:${numberFormatter.format(result.aya)}`}
                           onClick={() => {
                             navigate(result.sura, result.aya);
                             setSearchHasSubmitted(false);
@@ -4005,11 +4011,11 @@ function App() {
                             className="desktop-search-result-number"
                             aria-hidden="true"
                           >
-                            {rowNumber}
+                            {numberFormatter.format(rowNumber)}
                           </span>
                           <span className="desktop-search-result-content">
                             <span className="desktop-search-result-location">
-                              Page {result.page}
+                              {t("Page")} {numberFormatter.format(result.page)}
                             </span>
                             <span
                               className="desktop-search-result-arabic"
@@ -4051,28 +4057,29 @@ function App() {
                 {!isSearching && !searchError && searchPageCount > 1 && (
                   <nav
                     className="search-results-pagination"
-                    aria-label="Search result pages"
+                    aria-label={t("Search result pages")}
                   >
                     <button
                       type="button"
                       onClick={() => changeSearchPage(searchPage - 1)}
                       disabled={searchPage === 1}
-                      aria-label="Previous search results"
+                      aria-label={t("Previous search results")}
                       title={t("Previous")}
                     >
-                      ◄
+                      {isRtlLanguage(uiLanguage) ? "►" : "◄"}
                     </button>
                     <span>
-                      Page {searchPage} of {searchPageCount}
+                      {t("Page")} {numberFormatter.format(searchPage)} {t("of")}{" "}
+                      {numberFormatter.format(searchPageCount)}
                     </span>
                     <button
                       type="button"
                       onClick={() => changeSearchPage(searchPage + 1)}
                       disabled={searchPage === searchPageCount}
-                      aria-label="Next search results"
+                      aria-label={t("Next search results")}
                       title={t("Next")}
                     >
-                      ►
+                      {isRtlLanguage(uiLanguage) ? "◄" : "►"}
                     </button>
                   </nav>
                 )}
