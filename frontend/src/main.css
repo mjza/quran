@@ -764,8 +764,9 @@ button {
   padding: 6px 46px 15px;
   color: #171a16;
   direction: rtl;
-  font-family: var(--quran-font-family, hafs), "Traditional Arabic",
-    "Times New Roman", serif;
+  font-family:
+    var(--quran-font-family, hafs), "Traditional Arabic", "Times New Roman",
+    serif;
   font-size: calc(23px * var(--arabic-scale));
   line-height: 2.2;
   text-align: justify;
@@ -1792,6 +1793,15 @@ button {
     background: #fff;
     border-top: 1px solid #d9d9d3;
     box-shadow: 0 -3px 14px #17251c0d;
+  }
+  @supports (-moz-appearance: none) {
+    .workspace {
+      bottom: 64px;
+    }
+    .mobile-bottom-nav {
+      height: 64px;
+      padding-bottom: 0;
+    }
   }
   .mobile-bottom-nav > button {
     min-width: 0;
