@@ -192,8 +192,7 @@ button {
   font-weight: 600;
 }
 .control-panel select,
-.location-fields input,
-.sura-search-input {
+.location-fields input {
   width: 100%;
   min-height: 39px;
   padding: 0 10px;
@@ -204,11 +203,11 @@ button {
   outline: none;
   font-size: 12px;
 }
-.flag-select {
+.dropdown {
   position: relative;
   width: 100%;
 }
-.flag-select-trigger {
+.dropdown-trigger {
   display: flex;
   width: 100%;
   min-height: 39px;
@@ -222,7 +221,7 @@ button {
   font-size: 12px;
   text-align: left;
 }
-.flag-select-trigger:focus-visible {
+.dropdown-trigger:focus-visible {
   border-color: #84ad94;
   box-shadow: 0 0 0 3px #245c4915;
   outline: none;
@@ -236,8 +235,8 @@ button {
   border-radius: 2px;
   box-shadow: 0 0 0 1px #00000014;
 }
-.flag-select-value,
-.flag-select-option-label {
+.dropdown-value,
+.dropdown-option-label {
   min-width: 0;
   flex: 1;
   overflow: hidden;
@@ -245,11 +244,17 @@ button {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.flag-select-chevron {
-  color: var(--muted);
-  font-size: 10px;
+.dropdown-chevron {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: currentColor;
+  transition: transform 150ms ease;
 }
-.flag-select-menu {
+.dropdown-trigger[aria-expanded="true"] .dropdown-chevron {
+  transform: rotate(180deg);
+}
+.dropdown-menu {
   position: fixed;
   z-index: 20;
   display: flex;
@@ -261,7 +266,7 @@ button {
   border-radius: 7px;
   box-shadow: 0 8px 20px #0002;
 }
-.flag-select-search {
+.dropdown-search {
   width: 100%;
   min-height: 34px;
   margin-bottom: 4px;
@@ -272,11 +277,11 @@ button {
   border-radius: 5px;
   font-size: 12px;
 }
-.flag-select-search:focus {
+.dropdown-search:focus {
   border-color: #84ad94;
   outline: none;
 }
-.flag-select-options {
+.dropdown-options {
   display: flex;
   min-height: 0;
   max-height: 240px;
@@ -284,7 +289,7 @@ button {
   flex-direction: column;
   overflow-y: auto;
 }
-.flag-select-option {
+.dropdown-option {
   display: flex;
   width: 100%;
   min-height: 34px;
@@ -298,22 +303,22 @@ button {
   font-size: 12px;
   text-align: left;
 }
-.flag-select-option:hover,
-.flag-select-option:focus-visible,
-.flag-select-option.selected,
-.flag-select-option.popular-translation {
+.dropdown-option:hover,
+.dropdown-option:focus-visible,
+.dropdown-option.selected,
+.dropdown-option.popular-translation {
   background: var(--green-pale);
   outline: none;
 }
-.flag-select-option:disabled {
+.dropdown-option:disabled {
   color: var(--muted);
   background: #e6e8e6;
   cursor: not-allowed;
 }
-.flag-select-suffix {
+.dropdown-suffix {
   flex: 0 0 auto;
 }
-.flag-select-empty {
+.dropdown-empty {
   padding: 8px;
   color: var(--muted);
   font-size: 12px;
@@ -322,44 +327,9 @@ button {
   background-color: var(--green-pale);
 }
 .control-panel select:focus,
-.location-fields input:focus,
-.sura-search-input:focus {
+.location-fields input:focus {
   border-color: #84ad94;
   box-shadow: 0 0 0 3px #245c4915;
-}
-.sura-picker {
-  position: relative;
-}
-.sura-options {
-  position: absolute;
-  z-index: 10;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  max-height: 240px;
-  overflow-y: auto;
-  padding: 4px;
-  background: #fff;
-  border: 1px solid #e4e6df;
-  border-radius: 7px;
-  box-shadow: 0 8px 20px #253c2c18;
-}
-.sura-option,
-.sura-no-results {
-  padding: 9px 8px;
-  border-radius: 4px;
-  color: #303832;
-  font-size: 12px;
-}
-.sura-option {
-  cursor: pointer;
-}
-.sura-option:hover,
-.sura-option.active {
-  background: var(--green-pale);
-}
-.sura-no-results {
-  color: var(--muted);
 }
 .location-fields {
   display: flex;
@@ -1689,7 +1659,7 @@ button {
   .mobile-navigation-controls .field-label {
     margin-top: 0;
   }
-  .mobile-navigation-controls select,
+  .mobile-navigation-controls .dropdown-trigger,
   .mobile-navigation-controls input {
     min-height: 44px;
   }
@@ -2060,13 +2030,11 @@ button {
   color: #c4ccc5;
 }
 .app-shell[data-theme="dark"] .control-panel select,
-.app-shell[data-theme="dark"] .flag-select-trigger,
-.app-shell[data-theme="dark"] .flag-select-menu,
-.app-shell[data-theme="dark"] .flag-select-search,
-.app-shell[data-theme="dark"] .flag-select-option,
+.app-shell[data-theme="dark"] .dropdown-trigger,
+.app-shell[data-theme="dark"] .dropdown-menu,
+.app-shell[data-theme="dark"] .dropdown-search,
+.app-shell[data-theme="dark"] .dropdown-option,
 .app-shell[data-theme="dark"] .location-fields input,
-.app-shell[data-theme="dark"] .sura-search-input,
-.app-shell[data-theme="dark"] .sura-options,
 .app-shell[data-theme="dark"] .audio-speed-popover,
 .app-shell[data-theme="dark"] .audio-volume-popover,
 .app-shell[data-theme="dark"] .audio-overflow-menu {
@@ -2074,23 +2042,20 @@ button {
   background-color: #292f2a;
   border-color: #465047;
 }
-.app-shell[data-theme="dark"] .flag-select-option:hover,
-.app-shell[data-theme="dark"] .flag-select-option:focus-visible,
-.app-shell[data-theme="dark"] .flag-select-option.selected,
-.app-shell[data-theme="dark"] .flag-select-option.popular-translation {
+.app-shell[data-theme="dark"] .dropdown-option:hover,
+.app-shell[data-theme="dark"] .dropdown-option:focus-visible,
+.app-shell[data-theme="dark"] .dropdown-option.selected,
+.app-shell[data-theme="dark"] .dropdown-option.popular-translation {
   background: #303831;
 }
-.app-shell[data-theme="dark"] .flag-select-option:disabled {
+.app-shell[data-theme="dark"] .dropdown-option:disabled {
   color: #89928a;
   background: #3a3f3a;
 }
-.app-shell[data-theme="dark"] .sura-option,
 .app-shell[data-theme="dark"] .desktop-search-result,
 .app-shell[data-theme="dark"] .mobile-search-result {
   color: #e4e8e3;
 }
-.app-shell[data-theme="dark"] .sura-option:hover,
-.app-shell[data-theme="dark"] .sura-option.active,
 .app-shell[data-theme="dark"] .desktop-search-result:hover {
   background: #303831;
 }

@@ -150,7 +150,7 @@ function AudioSpeedControl({
   );
 }
 
-function FlagSelect({
+function Dropdown({
   id,
   value,
   options,
@@ -274,7 +274,7 @@ function FlagSelect({
 
   return (
     <div
-      className="flag-select"
+      className="dropdown"
       ref={containerRef}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -284,7 +284,7 @@ function FlagSelect({
       }}
     >
       <button
-        className="flag-select-trigger"
+        className="dropdown-trigger"
         id={id}
         ref={triggerRef}
         type="button"
@@ -303,26 +303,37 @@ function FlagSelect({
             alt=""
           />
         )}
-        <span className="flag-select-value">
+        <span className="dropdown-value">
           {selectedOption?.label || value}
         </span>
         {selectedOption?.suffix && (
-          <span className="flag-select-suffix" aria-hidden="true">
+          <span className="dropdown-suffix" aria-hidden="true">
             {selectedOption.suffix}
           </span>
         )}
-        <span className="flag-select-chevron" aria-hidden="true">
-          ▾
-        </span>
+        <svg
+          className="dropdown-chevron"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+        >
+          <path
+            d="m3.5 5.5 4.5 5 4.5-5"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2"
+          />
+        </svg>
       </button>
       {isOpen && (
         <div
-          className="flag-select-menu"
+          className="dropdown-menu"
           ref={menuRef}
           style={menuPosition}
         >
           <input
-            className="flag-select-search"
+            className="dropdown-search"
             ref={searchRef}
             type="search"
             value={query}
@@ -346,7 +357,7 @@ function FlagSelect({
             }}
           />
           <div
-            className="flag-select-options"
+            className="dropdown-options"
             id={listboxId}
             role="listbox"
             aria-label={label}
@@ -354,7 +365,7 @@ function FlagSelect({
             {filteredOptions.length ? (
               filteredOptions.map((option, index) => (
                 <button
-                  className={`flag-select-option${
+                  className={`dropdown-option${
                     option.value === value ? " selected" : ""
                   }${option.popular ? " popular-translation" : ""}`}
                   key={option.value}
@@ -391,16 +402,16 @@ function FlagSelect({
                       alt=""
                     />
                   )}
-                  <span className="flag-select-option-label">{option.label}</span>
+                  <span className="dropdown-option-label">{option.label}</span>
                   {option.suffix && (
-                    <span className="flag-select-suffix" aria-hidden="true">
+                    <span className="dropdown-suffix" aria-hidden="true">
                       {option.suffix}
                     </span>
                   )}
                 </button>
               ))
             ) : (
-              <div className="flag-select-empty" role="status">
+              <div className="dropdown-empty" role="status">
                 {emptyMessage}
               </div>
             )}
@@ -1950,117 +1961,6 @@ async function requestJson(url, signal) {
   return body;
 }
 
-function SearchableSuraSelect({ suras, selectedSura, onChange, t }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [activeIndex, setActiveIndex] = useState(0);
-  const filteredSuras = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    return suras.filter((sura) =>
-      sura.name.toLowerCase().includes(normalizedQuery),
-    );
-  }, [query, suras]);
-
-  useEffect(() => {
-    setIsOpen(false);
-    setQuery("");
-    setActiveIndex(0);
-  }, [selectedSura?.number]);
-
-  const selectSura = (sura) => {
-    onChange(sura.number);
-    setIsOpen(false);
-    setQuery("");
-  };
-
-  const handleKeyDown = (event) => {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      if (!isOpen) {
-        setIsOpen(true);
-        setQuery("");
-        setActiveIndex(0);
-      } else {
-        setActiveIndex((index) =>
-          Math.min(index + 1, filteredSuras.length - 1),
-        );
-      }
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setIsOpen(true);
-      setActiveIndex((index) => Math.max(index - 1, 0));
-    } else if (event.key === "Enter" && isOpen) {
-      event.preventDefault();
-      if (filteredSuras[activeIndex]) {
-        selectSura(filteredSuras[activeIndex]);
-      }
-    } else if (event.key === "Escape" && isOpen) {
-      setIsOpen(false);
-      setQuery("");
-    }
-  };
-
-  return (
-    <div className="sura-picker">
-      <input
-        id="sura-select"
-        className="sura-search-input"
-        type="text"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={isOpen}
-        aria-controls="sura-options"
-        aria-activedescendant={
-          isOpen && filteredSuras[activeIndex]
-            ? `sura-option-${filteredSuras[activeIndex].number}`
-            : undefined
-        }
-        placeholder={selectedSura?.name || t("Search suras")}
-        value={isOpen ? query : selectedSura?.name || ""}
-        onFocus={() => {
-          setIsOpen(true);
-          setQuery("");
-          setActiveIndex(0);
-        }}
-        onBlur={() => {
-          setIsOpen(false);
-          setQuery("");
-        }}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setActiveIndex(0);
-          setIsOpen(true);
-        }}
-        onKeyDown={handleKeyDown}
-      />
-      {isOpen && (
-        <div className="sura-options" id="sura-options" role="listbox">
-          {filteredSuras.length ? (
-            filteredSuras.map((sura, index) => (
-              <div
-                id={`sura-option-${sura.number}`}
-                className={`sura-option${index === activeIndex ? " active" : ""}`}
-                key={sura.number}
-                role="option"
-                aria-selected={sura.number === selectedSura?.number}
-                onMouseDown={(event) => event.preventDefault()}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => selectSura(sura)}
-              >
-                {String(sura.number).padStart(3, "0")} · {sura.name}
-              </div>
-            ))
-          ) : (
-            <div className="sura-no-results" role="status">
-              {t("No suras found")}
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function QuranPageMarginMarkers({
   markers,
   pageNumber,
@@ -2962,18 +2862,18 @@ function App() {
     setAudioVolume(volume);
   };
 
-  const changeJuz = (event) => {
+  const changeJuz = (value) => {
     const juz = juzStarts.find(
-      (item) => item.number === Number(event.target.value),
+      (item) => item.number === Number(value),
     );
     if (juz) {
       navigate(juz.startSura, juz.startAya);
     }
   };
 
-  const changeHezbPortion = (event) => {
+  const changeHezbPortion = (value) => {
     const portion = hezbStarts.find(
-      (item) => item.number === Number(event.target.value),
+      (item) => item.number === Number(value),
     );
     if (portion) {
       navigate(portion.startSura, portion.startAya);
@@ -3338,55 +3238,72 @@ function App() {
                 <label className="field-label" htmlFor="juz-select">
                   {t("Juz")}
                 </label>
-                <select
+                <Dropdown
                   id="juz-select"
-                  value={currentJuz}
-                  onChange={(event) => {
-                    changeJuz(event);
+                  value={String(currentJuz)}
+                  label={t("Juz")}
+                  searchPlaceholder={t("Search")}
+                  emptyMessage={t("No results found.")}
+                  options={juzStarts.map((juz) => ({
+                    value: String(juz.number),
+                    label: `${t("Juz")} ${juz.number}`,
+                    searchText: `${t("Juz")} ${juz.number}`,
+                  }))}
+                  onChange={(value) => {
+                    changeJuz(value);
                     setMobilePanel(null);
                   }}
-                >
-                  {juzStarts.map((juz) => (
-                    <option key={juz.number} value={juz.number}>
-                      {t("Juz")} {juz.number}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div className="location-form" data-navigation-mode="juz">
                 <label className="field-label" htmlFor="hezb-select">
                   {t("Hezb")}
                 </label>
-                <select
+                <Dropdown
                   id="hezb-select"
-                  value={currentHezbPortion}
-                  onChange={(event) => {
-                    changeHezbPortion(event);
+                  value={String(currentHezbPortion)}
+                  label={t("Hezb")}
+                  searchPlaceholder={t("Search")}
+                  emptyMessage={t("No results found.")}
+                  options={hezbStarts.map((portion) => {
+                    const label = HEZB_PORTION_LABELS[portion.quarter].replaceAll(
+                      "{{hezb}}",
+                      portion.hizb,
+                    );
+                    return {
+                      value: String(portion.number),
+                      label,
+                      searchText: `${label} ${portion.number}`,
+                    };
+                  })}
+                  onChange={(value) => {
+                    changeHezbPortion(value);
                     setMobilePanel(null);
                   }}
-                >
-                  {hezbStarts.map((portion) => (
-                    <option key={portion.number} value={portion.number}>
-                      {HEZB_PORTION_LABELS[portion.quarter].replaceAll(
-                        "{{hezb}}",
-                        portion.hizb,
-                      )}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div className="location-form" data-navigation-mode="sura">
                 <label className="field-label" htmlFor="sura-select">
                   {t("Sura")}
                 </label>
-                <SearchableSuraSelect
-                  suras={suras}
-                  selectedSura={currentSura}
-                  t={t}
-                  onChange={(sura) => {
-                    navigate(sura, 1);
+                <Dropdown
+                  id="sura-select"
+                  value={String(currentSura?.number || "")}
+                  label={t("Sura")}
+                  searchPlaceholder={t("Search suras")}
+                  emptyMessage={t("No results found.")}
+                  options={suras.map((sura) => {
+                    const label = `${String(sura.number).padStart(3, "0")} · ${sura.name}`;
+                    return {
+                      value: String(sura.number),
+                      label,
+                      searchText: `${sura.number} ${sura.name} ${sura.arabicName}`,
+                    };
+                  })}
+                  onChange={(value) => {
+                    navigate(Number(value), 1);
                     setMobilePanel(null);
                   }}
                 />
@@ -3465,17 +3382,19 @@ function App() {
             <label className="field-label" htmlFor="edition-select">
               {t("Arabic text")}
             </label>
-            <select
+            <Dropdown
               id="edition-select"
               value={edition}
-              onChange={(event) => setEdition(event.target.value)}
-            >
-              {EDITIONS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+              label={t("Arabic text")}
+              searchPlaceholder={t("Search")}
+              emptyMessage={t("No results found.")}
+              options={EDITIONS.map(([value, label]) => ({
+                value,
+                label,
+                searchText: `${label} ${value}`,
+              }))}
+              onChange={setEdition}
+            />
             <label className="check-row">
               <input
                 type="checkbox"
@@ -3488,7 +3407,7 @@ function App() {
             <label className="field-label" htmlFor="translation-select">
               {t("Translation")}
             </label>
-            <FlagSelect
+            <Dropdown
               id="translation-select"
               value={translationId}
               label={t("Translation")}
@@ -3603,17 +3522,19 @@ function App() {
             <label className="field-label" htmlFor="reciter-select">
               {t("Reciter")}
             </label>
-            <select
+            <Dropdown
               id="reciter-select"
               value={reciter}
-              onChange={(event) => setReciter(event.target.value)}
-            >
-              {reciters.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
+              label={t("Reciter")}
+              searchPlaceholder={t("Search")}
+              emptyMessage={t("No results found.")}
+              options={reciters.map((item) => ({
+                value: item.id,
+                label: item.name,
+                searchText: item.name,
+              }))}
+              onChange={setReciter}
+            />
             <label className="check-row translation-audio-toggle">
               <input
                 type="checkbox"
@@ -3864,7 +3785,7 @@ function App() {
             <label className="field-label" htmlFor="interface-language-select">
               {t("Interface language")}
             </label>
-            <FlagSelect
+            <Dropdown
               id="interface-language-select"
               value={uiLanguage}
               label={t("Interface language")}
