@@ -8,6 +8,7 @@ export function QuranPageMarginMarkers({
 }) {
   const railRef = useRef(null);
   const [positions, setPositions] = useState([]);
+  const [mobileOffsets, setMobileOffsets] = useState([]);
   const allMarkers = useMemo(
     () => [
       ...markers.map((marker) => ({ ...marker, mobileOnly: false })),
@@ -72,13 +73,91 @@ export function QuranPageMarginMarkers({
     };
   }, [allMarkers, pageNumber]);
 
+  useLayoutEffect(() => {
+    if (window.innerWidth > 1023 || !positions.length) {
+      setMobileOffsets((current) => (current.length ? [] : current));
+      return;
+    }
+
+    const rail = railRef.current;
+    if (!rail) {
+      return;
+    }
+
+    const entries = positions.flatMap(({ marker, top }, index) => {
+      const markerElement = rail.querySelector(
+        `[data-marker-index="${index}"]`,
+      );
+      const text = markerElement?.querySelector(
+        ".quran-page-margin-marker-text",
+      );
+      const height = text?.getBoundingClientRect().height || 0;
+      return height
+        ? [{ index, marker, top, height }]
+        : [];
+    });
+    const sortedEntries = entries.sort(
+      (a, b) =>
+        a.top - b.top ||
+        Number(b.marker.mobileOnly) - Number(a.marker.mobileOnly),
+    );
+    const offsets = Array(positions.length).fill(0);
+    const gap = 6;
+    let cluster = [];
+    let clusterBottom = -Infinity;
+
+    const placeCluster = () => {
+      if (cluster.length > 1) {
+        const stacked = [...cluster].sort(
+          (a, b) =>
+            Number(b.marker.mobileOnly) - Number(a.marker.mobileOnly) ||
+            a.top - b.top,
+        );
+        const totalHeight =
+          stacked.reduce((total, entry) => total + entry.height, 0) +
+          gap * (stacked.length - 1);
+        const center =
+          cluster.reduce((total, entry) => total + entry.top, 0) /
+          cluster.length;
+        let cursor = center - totalHeight / 2;
+
+        for (const entry of stacked) {
+          const nextCenter = cursor + entry.height / 2;
+          offsets[entry.index] = nextCenter - entry.top;
+          cursor = nextCenter + entry.height / 2 + gap;
+        }
+      }
+
+      cluster = [];
+      clusterBottom = -Infinity;
+    };
+
+    for (const entry of sortedEntries) {
+      const top = entry.top - entry.height / 2;
+      const bottom = entry.top + entry.height / 2;
+      if (cluster.length && top > clusterBottom + gap) {
+        placeCluster();
+      }
+      cluster.push(entry);
+      clusterBottom = Math.max(clusterBottom, bottom);
+    }
+    placeCluster();
+
+    setMobileOffsets((current) =>
+      current.length === offsets.length &&
+      current.every((offset, index) => Math.abs(offset - offsets[index]) < 0.1)
+        ? current
+        : offsets,
+    );
+  }, [positions]);
+
   return (
     <div
       className="quran-page-margin-rail"
       ref={railRef}
       aria-hidden={!allMarkers.length}
     >
-      {positions.map(({ marker, top }) => {
+      {positions.map(({ marker, top }, index) => {
         const markerVariant = marker.variant || variant;
         return (
           <div
@@ -88,7 +167,8 @@ export function QuranPageMarginMarkers({
                 : ` quran-page-margin-marker-${markerVariant}`
             }${marker.mobileOnly ? " quran-page-margin-marker-mobile-only" : ""}`}
             key={marker.key}
-            style={{ top: `${top}px` }}
+            data-marker-index={index}
+            style={{ top: `${top + (mobileOffsets[index] || 0)}px` }}
             role="img"
             aria-label={marker.lines.join(", ")}
           >
