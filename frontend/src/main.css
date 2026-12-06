@@ -630,6 +630,9 @@ button {
   /* Container must have a height for bottom alignment to be visible */
   height: 200px;
 }
+.quran-page-margin-marker-sajdah {
+  transform: translate(-50%, calc(-100% + 24px));
+}
 .quran-page-margin-marker-mobile-only {
   display: none;
 }
@@ -1772,6 +1775,9 @@ button {
     place-items: center;
     justify-content: center;
     background: none;
+  }
+  .quran-page-margin-marker-sajdah {
+    transform: translate(-50%, -50%);
   }
   .quran-page-margin-marker-text {
     width: max-content;

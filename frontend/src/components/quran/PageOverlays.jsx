@@ -38,12 +38,19 @@ export function QuranPageMarginMarkers({
         const verse = frame.querySelector(
           `#verse-${marker.sura}-${marker.aya}`,
         );
-        const verseRect = verse?.getClientRects()[0];
-        return verseRect
+        const markerVariant = marker.variant || variant;
+        const target =
+          markerVariant === "sajdah"
+            ? frame.querySelector(
+                `.quran-text .aya[data-verse-location="${marker.sura}:${marker.aya}"] .internal-sign`,
+              )
+            : verse;
+        const targetRect = target?.getClientRects()[0];
+        return targetRect
           ? [
               {
                 marker,
-                top: verseRect.top - pageContentTop + verseRect.height / 2,
+                top: targetRect.top - pageContentTop + targetRect.height / 2,
               },
             ]
           : [];

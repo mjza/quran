@@ -1005,6 +1005,7 @@ export function QuranLines({
           hovered ? "aya-hovered" : ""
         }`}
         id={isFirstFragment ? `verse-${verse.sura}-${verse.aya}` : undefined}
+        data-verse-location={verseKey}
         aria-describedby={hasHoverTranslation ? tooltipId : undefined}
         lang="ar"
         dir="rtl"
