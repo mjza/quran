@@ -295,6 +295,10 @@ function measureTokenWidths(node, tokens) {
     widths,
     contentWidth,
     tatweelWidth: measuredTatweelWidth || fontSize * 0.4,
+    canvasFont: context?.font || null,
+    measureText: context
+      ? (text) => context.measureText(text).width
+      : null,
   };
 }
 
@@ -611,6 +615,7 @@ function addLineTatweel(
   widths,
   contentWidth,
   tatweelWidth,
+  measureText,
   joiningLetters = TATWEEL_JOINING_LETTERS,
   fillRatio = 0.75,
   minimumWordCount = 2,
@@ -619,7 +624,11 @@ function addLineTatweel(
   const wordCount = tokens.filter((token) =>
     /\p{Script=Arabic}/u.test(token.text),
   ).length;
-  if (wordCount < minimumWordCount || tatweelWidth <= 0) {
+  if (
+    wordCount < minimumWordCount ||
+    tatweelWidth <= 0 ||
+    !measureText
+  ) {
     return tokens;
   }
 
@@ -646,34 +655,78 @@ function addLineTatweel(
     candidates.length * maximumInsertionsPerPoint,
     Math.floor((gap * fillRatio) / tatweelWidth),
   );
-  const insertionsByToken = new Map();
-  for (let index = 0; index < insertionCount; index += 1) {
-    const candidate = candidates[index % candidates.length];
-    let insertions = insertionsByToken.get(candidate.tokenIndex);
-    if (!insertions) {
-      insertions = new Map();
-      insertionsByToken.set(candidate.tokenIndex, insertions);
+  const getInsertions = (count) => {
+    const insertionsByToken = new Map();
+    for (let index = 0; index < count; index += 1) {
+      const candidate = candidates[index % candidates.length];
+      let insertions = insertionsByToken.get(candidate.tokenIndex);
+      if (!insertions) {
+        insertions = new Map();
+        insertionsByToken.set(candidate.tokenIndex, insertions);
+      }
+      insertions.set(
+        candidate.position,
+        (insertions.get(candidate.position) || 0) + 1,
+      );
     }
-    insertions.set(
-      candidate.position,
-      (insertions.get(candidate.position) || 0) + 1,
-    );
+    return insertionsByToken;
+  };
+  const getLineText = (insertionsByToken) =>
+    tokens
+      .map((token) => {
+        const insertions = insertionsByToken.get(token.index);
+        const text = insertions
+          ? insertTatweel(token.text, insertions)
+          : token.text;
+        const signs = (token.trailingSigns || [])
+          .map((sign) => sign.text)
+          .join("");
+        const ayaNumber = token.endingMarker
+          ? ` ${token.endingMarker}`
+          : "";
+        const endingSpace = token.endingSpace ? " " : "";
+        return `${token.leading}${text}${token.trailing}${signs}${ayaNumber}${endingSpace}`;
+      })
+      .join("");
+  // Arabic joining makes a tatweel's rendered width context-dependent.
+  const originalCanvasWidth = measureText(getLineText(new Map()));
+  if (!Number.isFinite(originalCanvasWidth)) {
+    return tokens;
   }
 
-  return tokens.map((token) => {
-    const insertions = insertionsByToken.get(token.index);
-    return insertions
-      ? { ...token, text: insertTatweel(token.text, insertions) }
-      : token;
-  });
+  for (let count = insertionCount; count > 0; count -= 1) {
+    const insertionsByToken = getInsertions(count);
+    const canvasWidth = measureText(getLineText(insertionsByToken));
+    const estimatedWidth =
+      naturalWidth + canvasWidth - originalCanvasWidth;
+    if (
+      Number.isFinite(estimatedWidth) &&
+      estimatedWidth <= contentWidth - 1
+    ) {
+      return tokens.map((token) => {
+        const insertions = insertionsByToken.get(token.index);
+        return insertions
+          ? { ...token, text: insertTatweel(token.text, insertions) }
+          : token;
+      });
+    }
+  }
+  return tokens;
 }
 
-function addPersianLineTatweel(tokens, widths, contentWidth, tatweelWidth) {
+function addPersianLineTatweel(
+  tokens,
+  widths,
+  contentWidth,
+  tatweelWidth,
+  measureText,
+) {
   return addLineTatweel(
     tokens,
     widths,
     contentWidth,
     tatweelWidth,
+    measureText,
     PERSIAN_TATWEEL_JOINING_LETTERS,
     0.9,
     1,
@@ -847,9 +900,14 @@ export function QuranLines({
         arabicTokenWidths: arabicMeasurements?.widths || [],
         arabicContentWidth: arabicMeasurements?.contentWidth || 0,
         arabicTatweelWidth: arabicMeasurements?.tatweelWidth || 0,
+        arabicCanvasFont: arabicMeasurements?.canvasFont || null,
+        arabicMeasureText: arabicMeasurements?.measureText || null,
         translationTokenWidths: translationMeasurements?.widths || [],
         translationContentWidth: translationMeasurements?.contentWidth || 0,
         translationTatweelWidth: translationMeasurements?.tatweelWidth || 0,
+        translationCanvasFont: translationMeasurements?.canvasFont || null,
+        translationMeasureText:
+          translationMeasurements?.measureText || null,
       };
 
       setLineMaps((current) => {
@@ -878,6 +936,7 @@ export function QuranLines({
           Math.abs(
             current.arabicTatweelWidth - nextLineMaps.arabicTatweelWidth,
           ) < 0.1 &&
+          current.arabicCanvasFont === nextLineMaps.arabicCanvasFont &&
           Math.abs(
             current.translationContentWidth -
               nextLineMaps.translationContentWidth,
@@ -885,7 +944,9 @@ export function QuranLines({
           Math.abs(
             current.translationTatweelWidth -
               nextLineMaps.translationTatweelWidth,
-          ) < 0.1
+          ) < 0.1 &&
+          current.translationCanvasFont ===
+            nextLineMaps.translationCanvasFont
         ) {
           return current;
         }
@@ -1176,6 +1237,7 @@ export function QuranLines({
           lineMaps.translationTokenWidths,
           lineMaps.translationContentWidth,
           lineMaps.translationTatweelWidth,
+          lineMaps.translationMeasureText,
         )
       : line.tokens;
     for (const token of displayTokens) {
@@ -1253,6 +1315,7 @@ export function QuranLines({
             lineMaps.arabicTokenWidths,
             lineMaps.arabicContentWidth,
             lineMaps.arabicTatweelWidth,
+            lineMaps.arabicMeasureText,
           )
         : line.tokens;
     const verseGroups = [];
